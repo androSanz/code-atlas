@@ -34,3 +34,7 @@ La matriz de CI propuesta cubre Linux x64, Windows x64 y macOS arm64/x64. Las pr
 Tree-sitter y sus gramáticas TypeScript y JavaScript se fijan en `go.mod` y `go.sum`. Se requiere CGO para la integración nativa. La aplicación prevista funcionará sin acceso a la red durante su ejecución. Las descargas de módulos pertenecen al entorno de construcción.
 
 Las licencias de los componentes incorporados se conservan en [third_party/licenses](third_party/licenses/).
+
+## Flujo de desarrollo
+
+Cada tarea se inicia en una rama `task/...` creada desde `stage`. Al finalizar se ejecutan las pruebas, se crea un commit y, si pasan, se integra la rama en `stage` mediante merge local. El flujo detallado está en `AGENTS.md`.
