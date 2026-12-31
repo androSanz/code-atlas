@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodeAtlas comparison v1",
+  "type": "object",
+  "required": ["schemaVersion", "beforeId", "afterId", "warnings", "nodes", "edges"],
+  "properties": {
+    "schemaVersion": { "const": "comparison-v1" },
+    "beforeId": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "afterId": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "nodes": { "$ref": "#/$defs/nodeChanges" },
+    "edges": { "$ref": "#/$defs/edgeChanges" },
+    "nodeCounts": { "$ref": "#/$defs/counts" },
+    "edgeCounts": { "$ref": "#/$defs/counts" },
+    "nextOffset": { "type": "integer", "minimum": -1 }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "required": ["added", "removed", "changed"],
+      "properties": {
+        "added": { "type": "integer", "minimum": 0 },
+        "removed": { "type": "integer", "minimum": 0 },
+        "changed": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "nodeChange": {
+      "type": "object",
+      "required": ["id", "before", "after", "attributesChanged", "evidenceChanged"],
+      "properties": {
+        "id": { "type": "string" },
+        "before": { "$ref": "graph-v1.schema.json#/$defs/node" },
+        "after": { "$ref": "graph-v1.schema.json#/$defs/node" },
+        "attributesChanged": { "type": "boolean" },
+        "evidenceChanged": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "edgeChange": {
+      "type": "object",
+      "required": ["id", "before", "after", "attributesChanged", "evidenceChanged"],
+      "properties": {
+        "id": { "type": "string" },
+        "before": { "$ref": "graph-v1.schema.json#/$defs/edge" },
+        "after": { "$ref": "graph-v1.schema.json#/$defs/edge" },
+        "attributesChanged": { "type": "boolean" },
+        "evidenceChanged": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "nodeChanges": {
+      "type": "object",
+      "required": ["added", "removed", "changed"],
+      "properties": {
+        "added": { "type": "array", "items": { "$ref": "graph-v1.schema.json#/$defs/node" } },
+        "removed": { "type": "array", "items": { "$ref": "graph-v1.schema.json#/$defs/node" } },
+        "changed": { "type": "array", "items": { "$ref": "#/$defs/nodeChange" } }
+      },
+      "additionalProperties": false
+    },
+    "edgeChanges": {
+      "type": "object",
+      "required": ["added", "removed", "changed"],
+      "properties": {
+        "added": { "type": "array", "items": { "$ref": "graph-v1.schema.json#/$defs/edge" } },
+        "removed": { "type": "array", "items": { "$ref": "graph-v1.schema.json#/$defs/edge" } },
+        "changed": { "type": "array", "items": { "$ref": "#/$defs/edgeChange" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

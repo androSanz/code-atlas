@@ -23,6 +23,9 @@
 <button id="refresh" type="button">Actualizar</button>
 <label for="snapshots">Captura local</label><select id="snapshots"><option value="">Selecciona una captura</option></select>
 <p id="summary"></p>
+<label for="export-format">Exportar captura seleccionada</label>
+<select id="export-format"><option value="json">JSON</option><option value="graphml">GraphML</option><option value="dot">DOT</option><option value="mermaid">Mermaid</option></select>
+<button id="export" type="button">Descargar</button>
 </section>
 <section>
 <h2>Buscar nodos</h2>
@@ -53,6 +56,15 @@
 <div class="actions"><button id="cycles" disabled>Ver ciclos</button><button id="impact" disabled>Impacto entrante</button>
 <label><input id="probable" type="checkbox"> Incluir probables</label></div>
 <ul id="exploration"></ul>
+</section>
+<section>
+<h2>Comparar snapshots</h2>
+<label for="before">Anterior</label><select id="before"></select>
+<label for="after">Posterior</label><select id="after"></select>
+<label><input id="different-roots" type="checkbox"> Asociar raíces distintas</label>
+<button id="compare" type="button">Comparar</button>
+<p id="diff-summary" role="status"></p><ul id="diff-results"></ul>
+<button id="diff-more" hidden>Más diferencias</button>
 </section>
 <section><h2>Inspector</h2><pre id="inspector">Selecciona un nodo o una relación para ver sus datos y evidencias.</pre></section>
 </article>

@@ -18,6 +18,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func runContext(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && (args[0] == "diff" || args[0] == "export") {
+		return runExchange(args[0], args[1:], stdout, stderr)
+	}
 	if len(args) > 0 && args[0] == "serve" {
 		return runServe(ctx, args[1:], stdout, stderr)
 	}
@@ -32,7 +35,7 @@ func runContext(ctx context.Context, args []string, stdout, stderr io.Writer) in
 	}
 	if len(args) == 0 || (len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h")) {
 		fmt.Fprintln(stdout, "CodeAtlas — analizador local de dependencias")
-		fmt.Fprintln(stdout, "Uso: codeatlas [help | version | doctor | scan | analyze | snapshot | query | cycles | search | inspect | serve]")
+		fmt.Fprintln(stdout, "Uso: codeatlas [help | version | doctor | scan | analyze | snapshot | query | cycles | search | inspect | serve | diff | export]")
 		fmt.Fprintln(stdout, "Análisis: codeatlas analyze [opciones] <directorio>")
 		return 0
 	}
