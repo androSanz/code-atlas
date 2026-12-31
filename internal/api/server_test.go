@@ -91,7 +91,7 @@ func TestSecurityBoundary(t *testing.T) {
 	if !strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") || w.Header().Get("Access-Control-Allow-Origin") != "" {
 		t.Fatal("unsafe headers")
 	}
-	for _, path := range []string{"/app.js", "/style.css"} {
+	for _, path := range []string{"/app.js", "/diagram.js", "/style.css"} {
 		if w := call(s, "GET", path, "", nil); w.Code != 200 || w.Body.Len() == 0 {
 			t.Fatalf("asset %s unavailable", path)
 		}

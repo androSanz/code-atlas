@@ -3,6 +3,8 @@ const $ = id => document.getElementById(id);
 const token = document.querySelector('meta[name="codeatlas-token"]').content;
 let snapshot = "", selected = "", scan = "", nextSearch = -1, nextNeighbor = -1;
 let nodes = new Map(), edges = new Map(), epoch = 0;
+let seeds = new Set(), expansions = new Map(), refreshing = false;
+let camera = {x:0,y:0,zoom:1}, diagram = {cards:new Map(),bounds:{x:0,y:0,width:1,height:1}};
 const ns = "http://www.w3.org/2000/svg";
 function showError(error) { $("error").textContent = error ? String(error.message || error) : ""; }
 async function request(path, body) {
@@ -24,8 +26,10 @@ function buttonItem(list, text, action) {
 }
 async function guarded(fn) { try { showError(null); await fn(); } catch (e) { showError(e); } }
 function resetView() {
-  epoch++; nodes.clear(); edges.clear(); selected = ""; nextNeighbor = -1;
+  epoch++; nodes.clear(); edges.clear(); seeds.clear(); expansions.clear(); selected = ""; nextNeighbor = -1;
+  refreshing = false; $("refresh-graph").disabled = true; camera = {x:0,y:0,zoom:1};
   $("inspector").textContent = "Selecciona un nodo o una relación para ver sus datos y evidencias.";
+  $("inspector-description").textContent = "";
   $("expand").disabled = $("impact").disabled = true; $("next-neighbors").hidden = true;
   $("exploration").replaceChildren(); render();
 }
@@ -64,34 +68,80 @@ async function search(offset) {
   const data = await operation("nodes",{query:$("query").value,kind:$("kind").value,offset,limit:50});
   if (current !== snapshot) return;
   if (!offset) $("results").replaceChildren();
-  for (const n of data.nodes) buttonItem($("results"),n.kind + " · " + n.name + (n.path ? " · " + n.path : ""), () => selectNode(n));
+  for (const n of data.nodes) buttonItem($("results"),n.kind + " · " + n.name + (n.path ? " · " + n.path : ""), () => {
+    selectNode(n);
+    if (window.matchMedia("(max-width: 850px)").matches) $("canvas").scrollIntoView({block:"center",behavior:"auto"});
+  });
   nextSearch = data.nextOffset; $("more").hidden = nextSearch < 0;
 }
+function inspectValue(value,description = "") {
+  $("inspector").textContent = JSON.stringify(value,null,2);
+  $("inspector-description").textContent = description;
+}
 function selectNode(n) {
+  if (refreshing) return;
   if (!nodes.has(n.id) && nodes.size >= 150) throw new Error("Vista limitada a 150 nodos. Limpia la vista para continuar.");
+  if (!nodes.has(n.id)) seeds.add(n.id);
   nodes.set(n.id,n); selected = n.id; nextNeighbor = -1;
-  $("next-neighbors").hidden = true; $("inspector").textContent = JSON.stringify(n,null,2);
+  $("refresh-graph").disabled = false;
+  $("next-neighbors").hidden = true; inspectValue(n,nodeInfo(n)[1]);
   $("expand").disabled = $("impact").disabled = false; render();
 }
 async function expand(offset = 0) {
-  if (!selected) return;
+  if (!selected || refreshing) return;
   const current = selected, version = epoch;
-  const data = await operation("neighbors",{node:current,direction:$("direction").value,kind:$("edge-kind").value,resolution:$("resolution").value,offset,limit:30});
+  const spec = {node:current,direction:$("direction").value,kind:$("edge-kind").value,resolution:$("resolution").value,offset,limit:30};
+  const data = await operation("neighbors",spec);
   if (current !== selected || version !== epoch) return;
-  let limited = false;
-  const allowed = new Set(nodes.keys());
-  for (const n of data.nodes) {
-    if (allowed.has(n.id) || nodes.size < 150) { nodes.set(n.id,n); allowed.add(n.id); }
-    else limited = true;
-  }
-  for (const e of data.edges) {
-    if (edges.size >= 350) { limited = true; break; }
-    if (allowed.has(e.source) && (!e.target || allowed.has(e.target))) edges.set(e.id,e);
-  }
+  const limited = mergeNeighbors(nodes,edges,data);
+  // Store the actual request options so refreshing reproduces the visible expansion.
+  expansions.set(JSON.stringify(spec),spec);
   nextNeighbor = limited ? -1 : data.nextOffset;
   $("next-neighbors").hidden = nextNeighbor < 0; render();
   if (limited) showError(new Error("Vista limitada. Limpia la vista para continuar."));
 }
+function mergeNeighbors(targetNodes,targetEdges,data) {
+  let limited = false;
+  const allowed = new Set(targetNodes.keys());
+  for (const n of data.nodes) {
+    if (allowed.has(n.id) || targetNodes.size < 150) { targetNodes.set(n.id,n); allowed.add(n.id); }
+    else limited = true;
+  }
+  for (const e of data.edges) {
+    if (targetEdges.size >= 350 && !targetEdges.has(e.id)) { limited = true; break; }
+    if (allowed.has(e.source) && (!e.target || allowed.has(e.target))) targetEdges.set(e.id,e);
+  }
+  return limited;
+}
+async function refreshGraph() {
+  if (!snapshot || !selected || refreshing) return;
+  const current = snapshot, version = ++epoch, focus = selected;
+  refreshing = true; $("refresh-graph").disabled = true;
+  $("view-status").textContent = "Actualizando la vista…";
+  try {
+    const freshNodes = new Map(), freshEdges = new Map();
+    for (const id of seeds) {
+      const n = await operation("node",{id});
+      freshNodes.set(n.id,n);
+    }
+    for (const spec of expansions.values()) {
+      const page = await operation("neighbors",spec);
+      mergeNeighbors(freshNodes,freshEdges,page);
+    }
+    if (current !== snapshot || version !== epoch) return;
+    if (!freshNodes.has(focus)) freshNodes.set(focus,await operation("node",{id:focus}));
+    if (current !== snapshot || version !== epoch) return;
+    nodes = freshNodes; edges = freshEdges;
+    inspectValue(nodes.get(focus),nodeInfo(nodes.get(focus))[1]);
+    render();
+    $("view-status").textContent += " · Vista actualizada.";
+  } finally {
+    if (version === epoch) {
+      refreshing = false; $("refresh-graph").disabled = !selected;
+    }
+  }
+}
+
 function svg(tag,attrs,text) {
   const e = document.createElementNS(ns,tag);
   Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k,String(v)));
@@ -103,34 +153,66 @@ function activate(el,fn) {
   el.addEventListener("click",fn);
   el.addEventListener("keydown",e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
 }
+const measure = document.createElement("canvas").getContext("2d");
+function fitLabel(text,font,width = 224) {
+  if (!measure) return shorten(text,25);
+  measure.font = font + " system-ui, sans-serif";
+  const chars = Array.from(String(text));
+  if (measure.measureText(chars.join("")).width <= width) return chars.join("");
+  let lo=0, hi=chars.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo+hi)/2);
+    if (measure.measureText(chars.slice(0,mid).join("")+"…").width <= width) lo=mid;
+    else hi=mid-1;
+  }
+  return chars.slice(0,lo).join("")+"…";
+}
 function render() {
   const canvas = $("graph"); canvas.replaceChildren();
-  const list = [...nodes.values()].filter(n => n.id !== selected);
-  if (nodes.has(selected)) list.unshift(nodes.get(selected));
-  const positions = new Map();
-  list.forEach((n,i) => {
-    if (!i) { positions.set(n.id,[450,270]); return; }
-    const ring = Math.floor((i-1)/24), slot = (i-1)%24;
-    const count = Math.min(24,list.length-1-ring*24);
-    const angle = 2*Math.PI*slot/count - Math.PI/2;
-    const radius = 105 + ring*22;
-    positions.set(n.id,[450+Math.cos(angle)*Math.min(390,radius*1.7),270+Math.sin(angle)*Math.min(230,radius)]);
-  });
-  for (const e of edges.values()) {
-    const a = positions.get(e.source), b = positions.get(e.target);
-    if (!a || !b) continue;
-    const line = svg("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:"edge " + e.resolution,"aria-label":e.kind});
-    activate(line,() => { $("inspector").textContent = JSON.stringify(e,null,2); });
-    canvas.append(line);
+  diagram = layoutDiagram(nodes,edges,selected);
+  const defs = svg("defs",{});
+  for (const direction of ["incoming","outgoing"]) {
+    const marker = svg("marker",{id:"arrow-"+direction,viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:7,markerHeight:7,orient:"auto-start-reverse"});
+    marker.append(svg("path",{d:"M 0 0 L 10 5 L 0 10 z",class:"arrow "+direction}));
+    defs.append(marker);
   }
-  for (const n of list) {
-    const [x,y] = positions.get(n.id);
-    const group = svg("g",{class:"node" + (n.id === selected ? " selected" : ""),"aria-label":n.name});
-    group.append(svg("circle",{cx:x,cy:y,r:9}),svg("text",{x:x+13,y:y+4},n.name.length > 22 ? n.name.slice(0,21)+"…" : n.name));
+  canvas.append(defs);
+  for (const e of edges.values()) {
+    const a = diagram.cards.get(e.source), b = diagram.cards.get(e.target);
+    if (!a || !b) continue;
+    const direction = connectionDirection(e,selected);
+    const d = connectionPath(a,b);
+    const group = svg("g",{class:"connection "+direction+" "+e.resolution,"aria-label":e.kind+" · "+direction});
+    group.append(svg("path",{d,class:"edge-hit"}),svg("path",{d,class:"edge-line","marker-end":"url(#arrow-"+direction+")"}));
+    activate(group,() => inspectValue(e,e.kind+" · "+e.resolution+" · "+e.confidence));
+    canvas.append(group);
+  }
+  for (const card of diagram.cards.values()) {
+    const n = card.node;
+    const group = svg("g",{class:"node-card"+(n.id === selected ? " selected" : ""),transform:"translate("+card.x+" "+card.y+")","aria-label":card.kind+" "+n.name});
+    group.append(svg("title",{},n.qualifiedName + (n.path ? " · " + n.path : "")));
+    group.append(svg("rect",{width:card.width,height:card.height,rx:9,class:"card-bg"}));
+    group.append(svg("text",{x:12,y:19,class:"card-kind"},card.kind));
+    group.append(svg("text",{x:12,y:41,class:"card-title"},fitLabel(n.name,"700 17px")));
+    group.append(svg("path",{d:"M 0 50 H "+card.width,class:"card-rule"}));
+    let y = 66;
+    for (const line of card.details) { group.append(svg("text",{x:12,y,class:"card-description"},fitLabel(line,"400 13px"))); y += 16; }
+    for (const line of card.paths) { group.append(svg("text",{x:12,y,class:"card-path"},fitLabel(line,"400 12px"))); y += 15; }
+    if (card.hasMembers) {
+      group.append(svg("path",{d:"M 0 "+(y-4)+" H "+card.width,class:"card-rule"}));
+      group.append(svg("text",{x:12,y:y+12,class:"card-kind"},"Miembros visibles · "+card.memberCount));
+      y += 28;
+      for (const member of card.members) {
+        group.append(svg("text",{x:12,y:y+1,class:"card-member"},fitLabel(nodeInfo(member)[0]+" · "+member.name,"400 13px"))); y += 17;
+      }
+    }
     activate(group,() => selectNode(n)); canvas.append(group);
   }
-  $("view-status").textContent = nodes.size + " nodos · " + edges.size + " relaciones. Selecciona un nodo para expandirlo.";
+  focusSelection();
+  renderRelations();
+  $("view-status").textContent = nodes.size+" nodos · "+edges.size+" relaciones. Selecciona una tarjeta para expandirla.";
 }
+
 async function explore(type, offset = 0) {
   if (!snapshot || (type === "impact" && !selected)) return;
   const current = snapshot, node = selected;
@@ -141,7 +223,7 @@ async function explore(type, offset = 0) {
   if (type === "cycles") {
     for (const c of data.cycles) buttonItem(list,"Ciclo · " + c.nodes.length + " nodos",async () => {
       const n = await operation("node",{id:c.nodes[0]}); selectNode(n);
-      $("inspector").textContent = JSON.stringify(c,null,2);
+      inspectValue(c,"Componente con un ciclo.");
     });
     if (!data.total) list.textContent = "No hay ciclos con estos filtros.";
     if (data.nextOffset >= 0) {
@@ -155,7 +237,7 @@ async function explore(type, offset = 0) {
       selectNode(v.node);
       if (v.viaEdge) {
         const edge = await operation("edge",{id:v.viaEdge});
-        $("inspector").textContent = JSON.stringify({visit:v,edge},null,2);
+        inspectValue({visit:v,edge},"Paso del recorrido de impacto.");
       }
     });
     if (data.truncated) list.append(document.createTextNode("Resultado truncado."));
@@ -202,33 +284,51 @@ function renderRelations() {
     });
   }
 }
-const originalRender = render;
-render = function() { originalRender(); renderRelations(); };
-
 const canvas = $("graph");
-let view = [0,0,900,540], drag = null;
-function setView() { canvas.setAttribute("viewBox",view.join(" ")); }
-function point(x,y) {
-  const p = canvas.createSVGPoint(); p.x=x; p.y=y;
-  return p.matrixTransform(canvas.getScreenCTM().inverse());
+function viewport() { return [Math.max(1,canvas.clientWidth),Math.max(1,canvas.clientHeight)]; }
+function setView() {
+  const [w,h] = viewport(), vw = w/camera.zoom, vh = h/camera.zoom;
+  canvas.setAttribute("viewBox",[camera.x-vw/2,camera.y-vh/2,vw,vh].join(" "));
+}
+function focusSelection() {
+  const card = diagram.cards.get(selected);
+  if (card) { camera.x = card.x+card.width/2; camera.y = card.y+card.height/2; }
+  setView();
+}
+function zoomBy(factor,clientX,clientY) {
+  const rect = canvas.getBoundingClientRect(), [w,h] = viewport();
+  const px = clientX === undefined ? 0 : (clientX-rect.left-w/2);
+  const py = clientY === undefined ? 0 : (clientY-rect.top-h/2);
+  const old = camera.zoom, next = Math.max(.015,Math.min(2.5,old*factor));
+  camera.x += px/old-px/next; camera.y += py/old-py/next; camera.zoom = next; setView();
 }
 canvas.addEventListener("wheel",e => {
-  e.preventDefault();
-  const p = point(e.clientX,e.clientY), factor = e.deltaY > 0 ? 1.15 : 1/1.15;
-  const width = Math.max(225,Math.min(1800,view[2]*factor)), scale=width/view[2];
-  view = [p.x-(p.x-view[0])*scale,p.y-(p.y-view[1])*scale,width,width*0.6]; setView();
+  e.preventDefault(); zoomBy(e.deltaY > 0 ? 1/1.15 : 1.15,e.clientX,e.clientY);
 },{passive:false});
+let drag = null;
 canvas.addEventListener("pointerdown",e => {
   if (e.target !== canvas || e.button !== 0) return;
-  drag = {x:e.clientX,y:e.clientY,view:[...view]}; canvas.setPointerCapture(e.pointerId);
+  drag = {x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y}; canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener("pointermove",e => {
   if (!drag) return;
-  const rect = canvas.getBoundingClientRect(), scale = drag.view[2]/rect.width;
-  view = [drag.view[0]-(e.clientX-drag.x)*scale,drag.view[1]-(e.clientY-drag.y)*scale,drag.view[2],drag.view[3]]; setView();
+  camera.x = drag.cx-(e.clientX-drag.x)/camera.zoom;
+  camera.y = drag.cy-(e.clientY-drag.y)/camera.zoom; setView();
 });
 for (const event of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(event,() => { drag=null; });
-$("fit").onclick = () => { view=[0,0,900,540]; setView(); };
+$("zoom-in").onclick = () => zoomBy(1.25);
+$("zoom-out").onclick = () => zoomBy(1/1.25);
+$("focus").onclick = () => { camera.zoom = Math.max(.9,camera.zoom); focusSelection(); };
+$("fit").onclick = () => {
+  const b = diagram.bounds, [w,h] = viewport();
+  camera = {x:b.x+b.width/2,y:b.y+b.height/2,zoom:Math.min(1,w/b.width,h/b.height)};
+  setView();
+};
+$("refresh-graph").onclick = () => guarded(refreshGraph);
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(setView).observe(canvas);
+else window.addEventListener("resize",setView);
+setView();
+renderRelations();
 
 $("export").onclick = () => guarded(async () => {
   if (!snapshot) throw new Error("Selecciona una captura.");
@@ -254,7 +354,7 @@ async function comparePage(offset = 0) {
   for (const [group, label] of [["nodes","Nodo"],["edges","Relación"]]) {
     for (const [type, action] of [["added","Añadido"],["removed","Eliminado"],["changed","Cambiado"]]) {
       for (const item of data[group][type]) buttonItem(list,label + " · " + action + " · " + (item.name || item.kind || item.id),async () => {
-        $("inspector").textContent = JSON.stringify(item,null,2);
+        inspectValue(item,"Cambio entre capturas.");
       });
     }
   }
