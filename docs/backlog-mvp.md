@@ -1,6 +1,6 @@
 # CodeAtlas · Backlog del MVP
 
-Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 está implementada y verificada localmente. CA-05 está implementada y verificada localmente. CA-06 y CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
+Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 está implementada y verificada localmente. CA-05 está implementada y verificada localmente. CA-06 está implementada y verificada localmente. CA-07 está pendiente. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
 
 | ID | Tarea | Depende de |
 | --- | --- | --- |
@@ -57,6 +57,8 @@ Estado: implementada y verificada localmente. Consulta [API y explorador](api-y-
 - Cierre: flujo de análisis y exploración operativo sin red, con pruebas de seguridad HTTP.
 
 ## CA-06 · Comparación y exportaciones
+
+Estado: implementada y verificada localmente. Consulta [comparación y exportación](comparacion-y-exportacion.md).
 
 - Comparar snapshots compatibles por identidad estable y mostrar cambios de nodos, relaciones y evidencias.
 - Exportar JSON, GraphML, DOT y Mermaid con escape y representación de referencias no resueltas.

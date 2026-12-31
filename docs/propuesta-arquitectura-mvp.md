@@ -322,3 +322,5 @@ El alcance excluye C# por decisión del responsable. La ejecución se organiza m
 ## Estado de implementación
 
 La cobertura y las limitaciones actuales del análisis se describen en [Análisis estático TS/JS](analisis-tsjs.md). CA-04 incorpora consultas, ciclos y persistencia. Consulta [Grafo y snapshots](grafo-y-snapshots.md).
+
+CA-05 incorpora el [explorador local](api-y-explorador.md). CA-06 incorpora [comparación y exportaciones](comparacion-y-exportacion.md).

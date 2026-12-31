@@ -33,6 +33,8 @@ Todas las rutas se encuentran bajo `/api/v1`. Las respuestas son JSON. Los error
 
 La paginación de nodos y relaciones admite límites de 1 a 500. Los ciclos admiten límites de 1 a 100. La paginación y devuelve `nextOffset: -1` al finalizar. Las direcciones son `in`, `out` y `both`. El impacto admite profundidad 0 a 100 y hasta 10000 nodos. Los tipos de relación y resolución siguen el modelo de grafo. Los análisis se ejecutan de uno en uno. El historial en memoria conserva hasta 32 estados de análisis. Las fases indican progreso aproximado, sin porcentaje.
 
+La comparación y las descargas se describen en [Comparación y exportación](comparacion-y-exportacion.md).
+
 ## Seguridad y límites
 
 El servidor escucha exclusivamente en 127.0.0.1. Valida el encabezado Host contra la dirección exacta del listener y rechaza orígenes ajenos y solicitudes de otros sitios identificadas por Fetch Metadata. Las operaciones POST requieren Origin de la sesión y un token aleatorio en `X-CodeAtlas-Token`. El token se entrega en la página local. No se habilita CORS. Los recursos se incluyen con `embed` y se aplica una política CSP restrictiva. La API no sirve archivos arbitrarios del proyecto.

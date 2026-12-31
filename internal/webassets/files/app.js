@@ -32,9 +32,14 @@ function resetView() {
 async function refresh(preferred) {
   const data = await request("snapshots");
   $("snapshots").replaceChildren(new Option("Selecciona una captura",""));
+  $("before").replaceChildren(); $("after").replaceChildren();
   for (const s of data.snapshots) {
+    const label = s.rootPath + " · " + new Date(s.createdAt).toLocaleString();
+    $("before").add(new Option(label,s.id)); $("after").add(new Option(label,s.id));
     $("snapshots").add(new Option(s.rootPath + " · " + new Date(s.createdAt).toLocaleString() + (s.complete ? "" : " · parcial"),s.id));
   }
+  if (data.snapshots.length > 1) $("before").selectedIndex = 1;
+  $("diff-results").replaceChildren(); $("diff-summary").textContent = ""; $("diff-more").hidden = true;
   if (preferred) $("snapshots").value = preferred;
   else if (snapshot) $("snapshots").value = snapshot;
   if (!$("snapshots").value && data.snapshots.length) $("snapshots").selectedIndex = 1;
@@ -224,3 +229,36 @@ canvas.addEventListener("pointermove",e => {
 });
 for (const event of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(event,() => { drag=null; });
 $("fit").onclick = () => { view=[0,0,900,540]; setView(); };
+
+$("export").onclick = () => guarded(async () => {
+  if (!snapshot) throw new Error("Selecciona una captura.");
+  const a = document.createElement("a");
+  a.href = "/api/v1/snapshots/" + encodeURIComponent(snapshot) + "/export?format=" + encodeURIComponent($("export-format").value);
+  a.download = ""; document.body.append(a); a.click(); a.remove();
+});
+let comparisonKey = "";
+async function comparePage(offset = 0) {
+  const before = $("before").value, after = $("after").value, allow = $("different-roots").checked;
+  if (!before || !after) throw new Error("Selecciona dos capturas.");
+  const key = [before,after,allow].join(":");
+  if (offset && key !== comparisonKey) throw new Error("La selección cambió. Compara de nuevo.");
+  const query = new URLSearchParams({before,after,allowDifferentRoots:String(allow),offset:String(offset),limit:"50"});
+  const data = await request("diff?" + query);
+  if (key !== [$("before").value,$("after").value,$("different-roots").checked].join(":")) return;
+  comparisonKey = key;
+  const list = $("diff-results");
+  if (!offset) list.replaceChildren();
+  const counts = c => "+" + c.added + " / −" + c.removed + " / ~" + c.changed;
+  $("diff-summary").textContent = "Nodos " + counts(data.nodeCounts) + " · Relaciones " + counts(data.edgeCounts) +
+    (data.warnings.length ? " · " + data.warnings.join(" · ") : "");
+  for (const [group, label] of [["nodes","Nodo"],["edges","Relación"]]) {
+    for (const [type, action] of [["added","Añadido"],["removed","Eliminado"],["changed","Cambiado"]]) {
+      for (const item of data[group][type]) buttonItem(list,label + " · " + action + " · " + (item.name || item.kind || item.id),async () => {
+        $("inspector").textContent = JSON.stringify(item,null,2);
+      });
+    }
+  }
+  $("diff-more").hidden = data.nextOffset < 0;
+  $("diff-more").onclick = () => guarded(() => comparePage(data.nextOffset));
+}
+$("compare").onclick = () => guarded(() => comparePage());

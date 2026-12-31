@@ -130,6 +130,8 @@ func (s *Server) routes() {
 		}
 		write(w, 200, map[string]any{"id": snap.ID, "rootPath": snap.RootPath, "complete": snap.Graph.Complete, "diagnostics": snap.Graph.Diagnostics})
 	})
+	s.mux.HandleFunc("GET /api/v1/diff", s.compareSnapshots)
+	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/export", s.exportSnapshot)
 	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/{operation}", s.graphQuery)
 }
 
