@@ -1,30 +1,92 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; --border: #8492a6; --accent: #3977cc; }
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  --border: #8995a7;
+  --surface: #fff;
+  --soft: #f3f6fa;
+  --text: #182336;
+  --muted: #506078;
+  --blue: #1769c2;
+  --green: #16804b;
+  --selected: #b56a14;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --border: #68778e;
+    --surface: #202a3a;
+    --soft: #182130;
+    --text: #edf3fc;
+    --muted: #b1c1d6;
+    --blue: #65adff;
+    --green: #55d991;
+    --selected: #ffc06a;
+  }
+}
 * { box-sizing: border-box; }
-body { margin: 0; }
-header { display: flex; align-items: baseline; gap: 1rem; padding: .7rem 1.5rem; border-bottom: 1px solid var(--border); }
-h1, h2 { margin: .3rem 0 .7rem; }
+body { margin: 0; color: var(--text); background: var(--soft); }
+header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 1rem; padding: .8rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+h1, h2 { margin: .2rem 0 .7rem; }
 h2 { font-size: 1.12rem; }
-main { display: grid; grid-template-columns: minmax(240px, 310px) minmax(0, 1fr); min-height: 85vh; }
-aside { border-right: 1px solid var(--border); }
-section { padding: 1rem 1.3rem; border-bottom: 1px solid var(--border); }
+main { display: grid; grid-template-columns: minmax(235px, 300px) minmax(0, 1fr); min-height: 85vh; }
+aside { border-right: 1px solid var(--border); align-self: start; position: sticky; top: 0; max-height: 100vh; overflow: auto; }
+article, aside { min-width: 0; }
+section { padding: 1rem 1.3rem; border-bottom: 1px solid var(--border); min-width: 0; }
 label { display: block; margin: .45rem 0; font-size: .9rem; }
-input:not([type=checkbox]), select { width: 100%; padding: .45rem; border: 1px solid var(--border); border-radius: 4px; }
-button { cursor: pointer; padding: .42rem .7rem; border: 1px solid var(--border); border-radius: 4px; }
+input:not([type=checkbox]), select { width: 100%; min-width: 0; padding: .5rem; border: 1px solid var(--border); border-radius: 5px; }
+button { cursor: pointer; padding: .45rem .75rem; border: 1px solid var(--border); border-radius: 5px; }
 button:disabled { cursor: default; opacity: .55; }
-.actions, .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+button:focus-visible, input:focus-visible, select:focus-visible, .node-card:focus-visible, .connection:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.actions, .filters, .graph-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin: .5rem 0; }
 .filters label { min-width: 110px; }
 ul { padding-left: 1.2rem; max-height: 320px; overflow: auto; }
 li { margin: .25rem 0; }
 li button { text-align: left; overflow-wrap: anywhere; }
-#canvas { border: 1px solid var(--border); border-radius: 6px; overflow: auto; }
-#graph { width: 100%; min-width: 480px; display: block; }
-#graph .node { cursor: pointer; }
-#graph .node circle { fill: #3977cc; stroke: #a8c7ef; stroke-width: 2; }
-#graph .selected circle { fill: #bd7520; }
-#graph text { fill: currentColor; font-size: 12px; paint-order: stroke; stroke: Canvas; stroke-width: 3px; stroke-linejoin: round; }
-#graph .edge { cursor: pointer; stroke: #8191a8; stroke-width: 2; }
-#graph .edge.probable { stroke-dasharray: 5 4; }
+#canvas { border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--surface); }
+#graph { width: 100%; height: clamp(380px, 65vh, 760px); display: block; touch-action: none; cursor: grab; }
+#graph:active { cursor: grabbing; }
+.node-card { cursor: pointer; }
+.card-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+.node-card:hover .card-bg, .node-card.selected .card-bg { stroke: var(--selected); stroke-width: 2.8; }
+.card-rule { stroke: var(--border); stroke-width: 1; fill: none; }
+.card-kind { fill: var(--muted); font-size: 12px; font-weight: 650; }
+.card-title { fill: var(--text); font-size: 17px; font-weight: 700; }
+.card-description, .card-member { fill: var(--text); font-size: 13px; }
+.card-path { fill: var(--muted); font-size: 12px; }
+.connection { cursor: pointer; }
+.edge-hit { stroke: transparent; stroke-width: 15; fill: none; }
+.edge-line { stroke-width: 2; fill: none; pointer-events: none; }
+.connection.incoming .edge-line { stroke: var(--green); stroke-dasharray: 7 5; }
+.connection.outgoing .edge-line { stroke: var(--blue); }
+.connection:hover .edge-line, .connection:focus .edge-line { stroke-width: 3.5; }
+.arrow.incoming { fill: var(--green); }
+.arrow.outgoing { fill: var(--blue); }
+.legend { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; color: var(--muted); }
+.legend::before { content: ""; display: inline-block; width: 28px; border-top: 2px solid var(--blue); }
+.legend.incoming::before { border-top: 2px dashed var(--green); }
+.graph-tools .actions { margin-left: auto; }
+.hint { color: var(--muted); font-size: .88rem; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; }
 #error { color: #d34b40; padding: 0 1.3rem; }
 [hidden] { display: none !important; }
-@media(max-width: 760px) { main { grid-template-columns: 1fr; } aside { border-right: 0; } }
+@media (max-width: 850px) {
+  main { display: flex; flex-direction: column; }
+  aside, article { display: contents; }
+  aside { position: static; max-height: none; border: 0; }
+  aside section:nth-child(1) { order: 0; }
+  aside section:nth-child(2) { order: 1; }
+  aside section:nth-child(3) { order: 2; }
+  article section:nth-child(1) { order: 3; }
+  article section:last-child { order: 4; }
+  article section:nth-child(2) { order: 5; }
+  article section:nth-child(3) { order: 6; }
+  section { padding: .85rem 1rem; }
+  #graph { height: clamp(340px, 56vh, 540px); }
+  #results { max-height: 120px; }
+}
+@media (max-width: 480px) {
+  header { padding: .6rem 1rem; gap: .4rem; }
+  .filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .filters label { min-width: 0; }
+  .graph-tools .actions { margin-left: 0; }
+  button { min-height: 38px; }
+}

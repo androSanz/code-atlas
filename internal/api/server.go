@@ -100,7 +100,7 @@ func (s *Server) routes() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = io.WriteString(w, strings.ReplaceAll(string(data), "__SESSION_TOKEN__", s.token))
 	})
-	for path, typ := range map[string]string{"/app.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8"} {
+	for path, typ := range map[string]string{"/diagram.js": "text/javascript; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8"} {
 		s.mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
 			data, err := fs.ReadFile(webassets.Files, "files"+path)
 			if err != nil {

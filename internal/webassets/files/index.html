@@ -6,6 +6,7 @@
 <meta name="codeatlas-token" content="__SESSION_TOKEN__">
 <title>CodeAtlas</title>
 <link rel="stylesheet" href="/style.css">
+<script src="/diagram.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -40,15 +41,19 @@
 <article>
 <section>
 <h2>Grafo</h2>
-<div class="actions"><button id="reset">Limpiar vista</button><button id="expand" disabled>Expandir selección</button><button id="next-neighbors" hidden>Más relaciones</button></div>
+<div class="actions"><button id="refresh-graph" disabled>Refrescar vista</button><button id="reset">Limpiar vista</button><button id="expand" disabled>Expandir selección</button><button id="next-neighbors" hidden>Más relaciones</button></div>
 <div class="actions filters">
 <label>Dirección <select id="direction"><option value="both">Ambas</option><option value="out">Salientes</option><option value="in">Entrantes</option></select></label>
 <label>Relación <select id="edge-kind"><option value="">Todas</option><option>CONTAINS</option><option>IMPORTS</option><option>EXPORTS</option><option>REFERENCES</option><option>CALLS</option><option>IMPLEMENTS</option><option>EXTENDS</option><option>PROJECT_REFERENCES</option><option>DEPENDS_ON</option></select></label>
 <label>Certeza <select id="resolution"><option value="">Todas</option><option>confirmed</option><option>probable</option><option>unresolved</option></select></label>
 </div>
 <p id="view-status" role="status">Selecciona una captura y busca un nodo.</p>
-<div id="canvas"><svg id="graph" viewBox="0 0 900 540" role="img" aria-label="Grafo de dependencias"></svg></div>
-<p>Rueda para acercar o alejar. Arrastra el fondo para desplazar.</p><button id="fit">Restablecer zoom</button>
+<div class="graph-tools">
+<span class="legend incoming">Entrante a selección</span><span class="legend outgoing">Saliente y otras</span>
+<div class="actions"><button id="zoom-out" aria-label="Alejar">−</button><button id="zoom-in" aria-label="Acercar">+</button><button id="fit">Ajustar todo</button><button id="focus">Centrar selección</button></div>
+</div>
+<div id="canvas"><svg id="graph" viewBox="0 0 900 540" role="group" aria-label="Grafo de dependencias"></svg></div>
+<p class="hint">Usa la rueda para acercar o alejar y arrastra el fondo para desplazar.</p>
 <ul id="relations"></ul>
 </section>
 <section>
@@ -66,7 +71,7 @@
 <p id="diff-summary" role="status"></p><ul id="diff-results"></ul>
 <button id="diff-more" hidden>Más diferencias</button>
 </section>
-<section><h2>Inspector</h2><pre id="inspector">Selecciona un nodo o una relación para ver sus datos y evidencias.</pre></section>
+<section><h2>Inspector</h2><p id="inspector-description" class="hint"></p><pre id="inspector">Selecciona un nodo o una relación para ver sus datos y evidencias.</pre></section>
 </article>
 </main>
 <p id="error" role="alert"></p>
