@@ -8,7 +8,7 @@ En desarrollo. La base incluye la CLI y la integración nativa de las gramática
 
 ## Requisitos de desarrollo
 
-- Go 1.24 o posterior.
+- Go 1.25 o posterior.
 - Compilador C compatible con CGO, como GCC o Clang. En Windows se necesita una instalación compatible de GCC/MinGW-w64.
 - Acceso inicial a los módulos Go o una caché local preparada. Los binarios no necesitan Internet ni un compilador C para ejecutarse.
 
@@ -64,3 +64,12 @@ go run ./cmd/codeatlas analyze ./fixtures/tsjs
 ```
 
 La orden produce nodos y relaciones con evidencia y certeza. Consulta la [cobertura y las limitaciones](docs/analisis-tsjs.md).
+
+## Snapshots y consultas
+
+```sh
+go run ./cmd/codeatlas snapshot save ./fixtures/tsjs
+go run ./cmd/codeatlas snapshot list
+```
+
+Usa el ID devuelto con `search`, `query`, `inspect` y `cycles`. Consulta la [guía de grafo y snapshots](docs/grafo-y-snapshots.md) para opciones y ubicación del almacén.

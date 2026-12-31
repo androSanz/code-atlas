@@ -132,7 +132,7 @@ Usar componentes fuertemente conexas sobre relaciones seleccionadas y extremos r
 
 ## 6. Seguridad y operación offline
 
-Se requiere Go 1.24 o posterior para usar os.Root y confinar las lecturas a la raíz seleccionada. Se comprueban los componentes de ruta y se rechazan los enlaces observados. La raíz de análisis se abre en modo lectura. No seguir enlaces simbólicos ni puntos de reanálisis por defecto. Excluir directorios de control de versiones, dependencias instaladas y salidas de compilación como `node_modules`, `bin`, `obj`, `dist` y `build` mediante reglas configurables. No interpretar archivos de configuración como instrucciones ejecutables. Validar rutas antes de abrir y evitar escapes de raíz, incluyendo cambios de enlaces entre comprobación y apertura. Aplicar límites de tamaño de archivo, número de archivos, concurrencia y tiempo de análisis. Mostrar archivos omitidos.
+Se requiere Go 1.25 o posterior para confinar lecturas y publicar snapshots mediante os.Root.Rename. Se comprueban los componentes de ruta y se rechazan los enlaces observados. La raíz de análisis se abre en modo lectura. No seguir enlaces simbólicos ni puntos de reanálisis por defecto. Excluir directorios de control de versiones, dependencias instaladas y salidas de compilación como `node_modules`, `bin`, `obj`, `dist` y `build` mediante reglas configurables. No interpretar archivos de configuración como instrucciones ejecutables. Validar rutas antes de abrir y evitar escapes de raíz, incluyendo cambios de enlaces entre comprobación y apertura. Aplicar límites de tamaño de archivo, número de archivos, concurrencia y tiempo de análisis. Mostrar archivos omitidos.
 
 El almacén se ubica por defecto en el directorio de datos de usuario del sistema, separado de la raíz inspeccionada. Permitir elegir otro destino externo y rechazar destinos dentro del árbol analizado. Esto ajusta el ejemplo del plan que proponía `.codeatlas/` dentro del proyecto para cumplir la restricción de no modificación. Las exportaciones también se escriben fuera de la raíz por defecto y se valida su destino. No crear archivos de configuración en el proyecto.
 
@@ -148,7 +148,7 @@ Cada snapshot contiene versión de esquema, versiones de analizador y gramática
 
 La comparación exige esquemas compatibles y raíces lógicas asociadas por el usuario. Compara por ID y distingue altas, bajas, cambios de atributos y cambios de evidencia. Cambios de configuración o versión de analizador/gramática se indican como posibles cambios de cobertura. Si el esquema es incompatible se rechaza la comparación hasta disponer de una migración explícita. Un snapshot parcial genera advertencia visible. No se infieren renombrados en el MVP.
 
-El primer análisis siempre es completo. Una caché futura podrá reutilizar extracción por hash de contenido, versión de gramática, extractor y configuración. Aun con extracción reutilizada, se reconstruye la resolución global para evitar aristas obsoletas cuando cambian otros archivos. La caché será descartable.
+El primer análisis recorre todos los archivos elegibles. Una caché futura podrá reutilizar extracción por hash de contenido, versión de gramática, extractor y configuración. Aun con extracción reutilizada, se reconstruye la resolución global para evitar aristas obsoletas cuando cambian otros archivos. La caché será descartable.
 
 ## 8. Interfaz y API
 
@@ -321,4 +321,4 @@ El alcance excluye C# por decisión del responsable. La ejecución se organiza m
 
 ## Estado de implementación
 
-La cobertura y las limitaciones actuales del análisis se describen en [Análisis estático TS/JS](analisis-tsjs.md). La tarea CA-04 incorporará consultas, ciclos y persistencia.
+La cobertura y las limitaciones actuales del análisis se describen en [Análisis estático TS/JS](analisis-tsjs.md). CA-04 incorpora consultas, ciclos y persistencia. Consulta [Grafo y snapshots](grafo-y-snapshots.md).
