@@ -1,6 +1,6 @@
 # CodeAtlas · Backlog del MVP
 
-Alcance aprobado con C# excluido. CA-01 está iniciada. Las demás tareas están pendientes de ejecución. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
+Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 a CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
 
 | ID | Tarea | Depende de |
 | --- | --- | --- |
@@ -24,6 +24,8 @@ Estado: base y pruebas locales implementadas. Pendiente validar la matriz nativa
 - Cierre: binarios de prueba analizan fixtures sin Internet ni compilador instalado en el equipo de destino.
 
 ## CA-02 · Descubrimiento y lectura segura
+
+Estado: implementada y verificada localmente.
 
 - Implementar CLI mínima, inventario TS/JS, lectura declarativa de tsconfig y package.json, exclusiones y hashes.
 - Validar límites, rutas, enlaces y almacenamiento fuera de la raíz. Emitir diagnósticos de omisiones.
