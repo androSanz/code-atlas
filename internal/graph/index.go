@@ -179,12 +179,23 @@ type SearchResult struct {
 
 // Search matches names, qualified names and paths, in stable order.
 func (i *Index) Search(query string, offset, limit int) (SearchResult, error) {
+	return i.SearchKind(query, "", offset, limit)
+}
+
+// SearchKind restricts search to a node kind when supplied.
+func (i *Index) SearchKind(query, kind string, offset, limit int) (SearchResult, error) {
+	if kind != "" && !nodeKinds[kind] {
+		return SearchResult{}, fmt.Errorf("unknown node kind")
+	}
 	if offset < 0 || limit < 1 || limit > 500 {
 		return SearchResult{}, fmt.Errorf("offset must be nonnegative and limit must be 1..500")
 	}
 	query = strings.ToLower(query)
 	var matches []domain.Node
 	for _, n := range i.nodes {
+		if kind != "" && n.Kind != kind {
+			continue
+		}
 		if strings.Contains(strings.ToLower(n.Name), query) || strings.Contains(strings.ToLower(n.QualifiedName), query) || strings.Contains(strings.ToLower(n.Path), query) {
 			matches = append(matches, n)
 		}

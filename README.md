@@ -4,7 +4,7 @@ Herramienta local para analizar y explorar dependencias estructurales de TypeScr
 
 ## Estado
 
-En desarrollo. La base incluye la CLI y la integración nativa de las gramáticas. El análisis de proyectos, los snapshots y la interfaz web todavía están pendientes.
+En desarrollo. La CLI, el análisis TS/JS, los snapshots y el explorador local están disponibles. La comparación y las exportaciones están pendientes.
 
 ## Requisitos de desarrollo
 
@@ -73,3 +73,11 @@ go run ./cmd/codeatlas snapshot list
 ```
 
 Usa el ID devuelto con `search`, `query`, `inspect` y `cycles`. Consulta la [guía de grafo y snapshots](docs/grafo-y-snapshots.md) para opciones y ubicación del almacén.
+
+## Explorador web local
+
+```sh
+go run ./cmd/codeatlas serve
+```
+
+Abre la URL de loopback que imprime el comando. Permite analizar una ruta absoluta, explorar capturas e inspeccionar evidencias sin conexión. Consulta la [guía de API y explorador](docs/api-y-explorador.md).
