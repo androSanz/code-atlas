@@ -2,9 +2,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 
 	"codeatlas/internal/syntax"
 )
@@ -12,9 +14,16 @@ import (
 var version = "dev"
 
 func run(args []string, stdout, stderr io.Writer) int {
+	return runContext(context.Background(), args, stdout, stderr)
+}
+
+func runContext(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "scan" {
+		return runScan(ctx, args[1:], stdout, stderr)
+	}
 	if len(args) == 0 || (len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h")) {
 		fmt.Fprintln(stdout, "CodeAtlas — analizador local de dependencias")
-		fmt.Fprintln(stdout, "Uso: codeatlas [help | version | doctor]")
+		fmt.Fprintln(stdout, "Uso: codeatlas [help | version | doctor | scan [opciones] <directorio>]")
 		return 0
 	}
 	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
@@ -46,5 +55,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	code := runContext(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	stop()
+	os.Exit(code)
 }
