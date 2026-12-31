@@ -71,6 +71,13 @@ func Discover(ctx context.Context, rootPath string, options Options) (Inventory,
 			}
 			return nil
 		}
+		if strings.Contains(p, `\`) {
+			diagnose(p, "nonportable_path", "Backslashes in file names are unsupported")
+			if entry.IsDir() {
+				return fs.SkipDir
+			}
+			return nil
+		}
 		if entry.Type()&fs.ModeSymlink != 0 {
 			diagnose(p, "symlink_skipped", "Symbolic link was not followed")
 			return nil

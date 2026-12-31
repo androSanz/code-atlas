@@ -1,7 +1,11 @@
 // Package scanner discovers source files without executing or modifying projects.
 package scanner
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+	"strings"
+)
 
 const SchemaVersion = "inventory-v1"
 
@@ -67,4 +71,22 @@ type Project struct {
 	BaseURL      string              `json:"baseUrl,omitempty"`
 	Paths        map[string][]string `json:"paths,omitempty"`
 	Dependencies map[string]string   `json:"dependencies,omitempty"`
+}
+
+// Effective returns canonical options including defaults for snapshot provenance.
+func (o Options) Effective() (Options, error) {
+	n, err := o.normalized()
+	if err != nil {
+		return Options{}, err
+	}
+	seen := map[string]bool{}
+	for _, dir := range append(append([]string{}, defaultExcluded...), n.ExcludeDirs...) {
+		seen[strings.ToLower(dir)] = true
+	}
+	n.ExcludeDirs = make([]string, 0, len(seen))
+	for dir := range seen {
+		n.ExcludeDirs = append(n.ExcludeDirs, dir)
+	}
+	sort.Strings(n.ExcludeDirs)
+	return n, nil
 }

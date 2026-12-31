@@ -1,6 +1,6 @@
 # CodeAtlas · Backlog del MVP
 
-Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 a CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
+Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 está implementada y verificada localmente. CA-05 a CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
 
 | ID | Tarea | Depende de |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ Estado: implementada y verificada localmente. Consulta [análisis TS/JS](analisi
 - Cierre: fixtures positivos, ambiguos y con errores sintácticos producen resultados esperados.
 
 ## CA-04 · Grafo, consultas y snapshots
+
+Estado: implementada y verificada localmente. Consulta [grafo y snapshots](grafo-y-snapshots.md).
 
 - Construir grafo validado, índices, ciclos y consultas de impacto entrante con límites.
 - Persistir snapshots JSON/GZIP inmutables fuera del proyecto, con escritura atómica e índice recuperable.
