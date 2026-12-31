@@ -63,7 +63,7 @@ Las dependencias se inyectan desde el punto de composición. Las interfaces se d
 | Entidad | Campos principales | Regla |
 | --- | --- | --- |
 | ProjectScope | identificador lógico, raíz relativa, tipo, nombre | Un proyecto puede pertenecer a una solución y tener archivos compartidos. |
-| Node | id, kind, name, qualifiedName, language, scopeId, location, metadata | Tipos Project, Module, File, Namespace, Class, Interface, Method, Function, Property, ExternalDependency y Table cuando sea declarativa. |
+| Node | id, kind, name, qualifiedName, language, scopeId, location, metadata | Tipos Project, Module, File, Namespace, Class, Interface, Method, Function, Property, Variable, Type, Enum y ExternalDependency. Table queda para una extensión futura. |
 | Edge | id, sourceId, targetId opcional, kind, resolution, confidence, evidence[] | Toda relación requiere origen y evidencia; el destino puede faltar en una referencia no resuelta. |
 | Evidence | filePath, range, detector, ruleVersion, basis, reason | Ubicación de una declaración o referencia concreta; basis distingue observación sintáctica de inferencia. |
 | SourceRange | startByte, endByte, startLine, startColumn, endLine, endColumn | Intervalo de bytes UTF-8 semiabierto; líneas y columnas desde 1, columnas medidas en bytes. |
@@ -76,7 +76,7 @@ Los rangos se calculan sobre los bytes originales, incluidos BOM y saltos CRLF. 
 
 ### Relaciones y certeza
 
-Tipos iniciales `CONTAINS`, `IMPORTS`, `REFERENCES`, `CALLS`, `IMPLEMENTS`, `INJECTS`, `PROJECT_REFERENCES` y `DEPENDS_ON`. Una relación específica tiene prioridad sobre una general derivada. Las relaciones derivadas conservan la evidencia y la regla de derivación.
+Tipos iniciales `CONTAINS`, `IMPORTS`, `EXPORTS`, `REFERENCES`, `CALLS`, `IMPLEMENTS`, `EXTENDS`, `PROJECT_REFERENCES` y `DEPENDS_ON`. Una relación específica tiene prioridad sobre una general derivada. Las relaciones derivadas conservan la evidencia y la regla de derivación.
 
 | Estado | Confianza | Criterio |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ API propuesta con prefijo `/api/v1`
 | Comparar | GET /diff?before=...&after=... |
 | Exportar | GET /snapshots/{id}/export?format=... |
 
-Las rutas aceptan límites validados y devuelven errores estructurados. La raíz se indica mediante una ruta local explícita y se valida en el servidor. La API solo opera sobre raíces y snapshots autorizados por la sesión local. El servidor no permite descargar rutas arbitrarias. El progreso puede consultarse periódicamente; no se requiere WebSocket. La CLI prevista comprende scan, serve, export, diff, stats y validate. Los comandos comparten las mismas reglas y devuelven códigos de salida documentados.
+Las rutas aceptan límites validados y devuelven errores estructurados. La raíz se indica mediante una ruta local explícita y se valida en el servidor. La API solo opera sobre raíces y snapshots autorizados por la sesión local. El servidor no permite descargar rutas arbitrarias. El progreso puede consultarse periódicamente; no se requiere WebSocket. La CLI incluye scan para inventario y analyze para el grafo estático. Se prevén serve, export, diff, stats y validate. Los comandos comparten las mismas reglas y devuelven códigos de salida documentados.
 
 ## 9. Interoperabilidad
 
@@ -202,7 +202,7 @@ Las fuentes y dependencias necesarias para construir se fijarán y conservarán 
 | tree-sitter-typescript | Gramáticas TypeScript y TSX. | Código nativo, MIT en el repositorio consultado. |
 | tree-sitter-javascript | Gramática JavaScript y JSX. | Código nativo, MIT en el repositorio consultado. |
 
-El módulo consultado declara también gramáticas de ejemplo y dependencias de pruebas. Se verificará el conjunto real de módulos y paquetes enlazados al binario y se inventariarán las dependencias transitivas y sus licencias al fijar versiones. No se instalarán gramáticas ajenas al alcance como parte del producto. No se han seleccionado versiones exactas ni comprobado builds en esta entrega.
+El módulo consultado declara también gramáticas de ejemplo y dependencias de pruebas. Se verificará el conjunto real de módulos y paquetes enlazados al binario y se inventariarán las dependencias transitivas y sus licencias al fijar versiones. No se instalarán gramáticas ajenas al alcance como parte del producto. Las versiones fijadas constan en go.mod y go.sum. Las licencias se conservan en third_party/licenses. La validación nativa completa sigue pendiente.
 
 ### Fuentes técnicas consultadas
 
@@ -252,7 +252,7 @@ go.mod
 README.md
 ```
 
-La estructura es un mapa de implementación futuro. Los recursos web se incrustarán mediante embed desde el paquete webassets, cuyo subdirectorio files contiene los archivos. Así se respeta el alcance de las rutas de embed. Las pruebas unitarias residirán junto a cada paquete; los fixtures serán pequeños, controlados y con resultados esperados. AGENTS.md y esquemas se redactarán durante la fase aprobada de ingeniería.
+La estructura es un mapa de implementación futuro. Los recursos web se incrustarán mediante embed desde el paquete webassets, cuyo subdirectorio files contiene los archivos. Así se respeta el alcance de las rutas de embed. Las pruebas unitarias residirán junto a cada paquete; los fixtures serán pequeños, controlados y con resultados esperados. AGENTS.md y los esquemas disponibles se mantienen junto al código.
 
 ## 12. Plan por fases y condiciones de salida
 
@@ -318,3 +318,7 @@ Registrar sistema, CPU, RAM, disco, conjunto de prueba, número de archivos y co
 Se solicita aprobar el monolito modular en Go, el uso condicionado de CGO y gramáticas fijadas, el alcance de resolución conservadora, el almacenamiento externo y el contrato de evidencia. Se propone publicar Windows x64, Linux x64 y macOS arm64 y x64, sujeto a la prueba nativa de fase 1. La máquina de referencia de rendimiento se documentará en esa fase. Windows, Linux y macOS son obligatorios; la cobertura de CPU deberá publicarse expresamente.
 
 El alcance excluye C# por decisión del responsable. La ejecución se organiza mediante las tareas del backlog.
+
+## Estado de implementación
+
+La cobertura y las limitaciones actuales del análisis se describen en [Análisis estático TS/JS](analisis-tsjs.md). La tarea CA-04 incorporará consultas, ciclos y persistencia.
