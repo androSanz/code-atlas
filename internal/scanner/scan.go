@@ -274,3 +274,19 @@ func readFile(ctx context.Context, root *os.Root, p, kind string, max int64, kee
 	}
 	return File{Path: p, Kind: kind, Size: size, SHA256: hex.EncodeToString(hash.Sum(nil))}, buf.Bytes(), nil
 }
+
+// ReadVerified reads an inventoried file within an already opened root and
+// rejects content that changed after discovery.
+func ReadVerified(ctx context.Context, root *os.Root, file File) ([]byte, error) {
+	if file.Size < 0 || file.Size > 64<<20 {
+		return nil, errTooLarge
+	}
+	actual, data, err := readFile(ctx, root, file.Path, file.Kind, file.Size, true)
+	if err != nil {
+		return nil, err
+	}
+	if actual.Size != file.Size || actual.SHA256 != file.SHA256 {
+		return nil, errChanged
+	}
+	return data, nil
+}

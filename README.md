@@ -56,3 +56,11 @@ Códigos de salida de scan: 0 para inventario completo, 1 para error de lectura,
 Se reconocen .ts, .tsx, .mts, .cts, .js, .jsx, .mjs y .cjs, además de package.json y tsconfig*.json. Los archivos de configuración se interpretan como datos. Se admiten comentarios y comas finales en tsconfig. No se evalúan extends ni scripts. Los enlaces simbólicos observados se omiten y se notifican. Se excluyen por defecto directorios como node_modules, dist, build, bin y obj.
 
 La lectura usa os.Root para confinar accesos a la raíz seleccionada. Se comprueban componentes y cambios de archivo durante la lectura. Un árbol que cambia concurrentemente puede generar un inventario parcial. El inventario aún no incluye relaciones ni snapshots.
+
+## Análisis estructural
+
+```sh
+go run ./cmd/codeatlas analyze ./fixtures/tsjs
+```
+
+La orden produce nodos y relaciones con evidencia y certeza. Consulta la [cobertura y las limitaciones](docs/analisis-tsjs.md).

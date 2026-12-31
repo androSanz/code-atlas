@@ -1,6 +1,6 @@
 # CodeAtlas · Backlog del MVP
 
-Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 a CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
+Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 a CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
 
 | ID | Tarea | Depende de |
 | --- | --- | --- |
@@ -32,6 +32,8 @@ Estado: implementada y verificada localmente.
 - Cierre: inventarios deterministas y pruebas demuestran que el árbol inspeccionado no cambia.
 
 ## CA-03 · Análisis y resolución TypeScript/JavaScript
+
+Estado: implementada y verificada localmente. Consulta [análisis TS/JS](analisis-tsjs.md).
 
 - Extraer módulos, declaraciones, imports, exports, referencias y llamadas resolubles con Tree-sitter.
 - Resolver rutas relativas, index y subconjunto documentado de baseUrl/paths. Identificar dependencias externas.
