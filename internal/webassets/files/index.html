@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="codeatlas-token" content="__SESSION_TOKEN__">
+<title>CodeAtlas</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><h1>CodeAtlas</h1><span>Explorador local · TS / JS</span></header>
+<main>
+<aside>
+<section>
+<h2>Analizar proyecto</h2>
+<form id="scan-form"><label for="root">Ruta absoluta</label><input id="root" required placeholder="/ruta/proyecto" autocomplete="off">
+<div class="actions"><button type="submit">Analizar</button><button id="cancel" type="button" disabled>Cancelar</button></div></form>
+<p id="progress" role="status"></p>
+</section>
+<section>
+<h2>Snapshots</h2>
+<button id="refresh" type="button">Actualizar</button>
+<label for="snapshots">Captura local</label><select id="snapshots"><option value="">Selecciona una captura</option></select>
+<p id="summary"></p>
+</section>
+<section>
+<h2>Buscar nodos</h2>
+<form id="search-form">
+<label for="query">Nombre o ruta</label><input id="query" autocomplete="off">
+<label for="kind">Tipo de nodo</label><select id="kind"><option value="">Todos</option><option>Project</option><option>Module</option><option>File</option><option>Class</option><option>Interface</option><option>Method</option><option>Function</option><option>Property</option><option>Variable</option><option>Type</option><option>Enum</option><option>ExternalDependency</option></select>
+<button>Buscar</button>
+</form>
+<ul id="results"></ul><button id="more" hidden>Más resultados</button>
+</section>
+</aside>
+<article>
+<section>
+<h2>Grafo</h2>
+<div class="actions"><button id="reset">Limpiar vista</button><button id="expand" disabled>Expandir selección</button><button id="next-neighbors" hidden>Más relaciones</button></div>
+<div class="actions filters">
+<label>Dirección <select id="direction"><option value="both">Ambas</option><option value="out">Salientes</option><option value="in">Entrantes</option></select></label>
+<label>Relación <select id="edge-kind"><option value="">Todas</option><option>CONTAINS</option><option>IMPORTS</option><option>EXPORTS</option><option>REFERENCES</option><option>CALLS</option><option>IMPLEMENTS</option><option>EXTENDS</option><option>PROJECT_REFERENCES</option><option>DEPENDS_ON</option></select></label>
+<label>Certeza <select id="resolution"><option value="">Todas</option><option>confirmed</option><option>probable</option><option>unresolved</option></select></label>
+</div>
+<p id="view-status" role="status">Selecciona una captura y busca un nodo.</p>
+<div id="canvas"><svg id="graph" viewBox="0 0 900 540" role="img" aria-label="Grafo de dependencias"></svg></div>
+<p>Rueda para acercar o alejar. Arrastra el fondo para desplazar.</p><button id="fit">Restablecer zoom</button>
+<ul id="relations"></ul>
+</section>
+<section>
+<h2>Exploración</h2>
+<div class="actions"><button id="cycles" disabled>Ver ciclos</button><button id="impact" disabled>Impacto entrante</button>
+<label><input id="probable" type="checkbox"> Incluir probables</label></div>
+<ul id="exploration"></ul>
+</section>
+<section><h2>Inspector</h2><pre id="inspector">Selecciona un nodo o una relación para ver sus datos y evidencias.</pre></section>
+</article>
+</main>
+<p id="error" role="alert"></p>
+</body>
+</html>

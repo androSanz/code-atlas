@@ -1,6 +1,6 @@
 # CodeAtlas · Backlog del MVP
 
-Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 está implementada y verificada localmente. CA-05 a CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
+Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 está implementada y verificada localmente. CA-05 está implementada y verificada localmente. CA-06 y CA-07 están pendientes. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
 
 | ID | Tarea | Depende de |
 | --- | --- | --- |
@@ -49,6 +49,8 @@ Estado: implementada y verificada localmente. Consulta [grafo y snapshots](grafo
 - Cierre: invariantes, trazabilidad, recorridos e interrupciones de escritura cubiertos por pruebas.
 
 ## CA-05 · API local y explorador web
+
+Estado: implementada y verificada localmente. Consulta [API y explorador](api-y-explorador.md).
 
 - Servir recursos embebidos en loopback con validación de host, origen y token de sesión.
 - Implementar progreso y cancelación, búsqueda, filtros, expansión, inspector de evidencias y navegación de ciclos e impacto.
