@@ -1,0 +1,3 @@
+# Preserve upstream notices and generated bundles verbatim.
+internal/webassets/files/frontend-licenses.txt -whitespace
+internal/webassets/files/modern/assets/* linguist-generated=true -whitespace

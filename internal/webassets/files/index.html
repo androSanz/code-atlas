@@ -7,9 +7,11 @@
 <title>CodeAtlas</title>
 <link rel="stylesheet" href="/style.css">
 <script src="/diagram.js" defer></script>
+<script src="/graph-adapter.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
+  <p><a href="/modern/">Abrir el explorador moderno</a></p>
 <header><h1>CodeAtlas</h1><span>Explorador local · TS / JS</span></header>
 <main>
 <aside>
@@ -40,7 +42,16 @@
 </aside>
 <article>
 <section>
-<h2>Grafo</h2>
+<h2>Arquitectura estructural</h2>
+<p>Dependencias estáticas agrupadas por directorio. Selecciona un grupo o una dependencia para inspeccionarlos.</p>
+<div class="actions"><button id="arch-root">Proyecto</button><label>Profundidad <select id="arch-depth"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label></div>
+<p id="arch-breadcrumb" role="status"></p><p id="arch-status" role="status"></p>
+<svg id="arch-graph" viewBox="0 0 900 240" role="group" aria-label="Diagrama de grupos estructurales"></svg>
+<ul id="arch-groups"></ul><h3>Dependencias agrupadas</h3><ul id="arch-deps"></ul>
+<h3>Miembros y evidencia</h3><ul id="arch-details"></ul>
+</section>
+<section>
+<h2>Grafo de símbolos</h2>
 <div class="actions"><button id="refresh-graph" disabled>Refrescar vista</button><button id="reset">Limpiar vista</button><button id="expand" disabled>Expandir selección</button><button id="next-neighbors" hidden>Más relaciones</button></div>
 <div class="actions filters">
 <label>Dirección <select id="direction"><option value="both">Ambas</option><option value="out">Salientes</option><option value="in">Entrantes</option></select></label>
@@ -61,6 +72,13 @@
 <div class="actions"><button id="cycles" disabled>Ver ciclos</button><button id="impact" disabled>Impacto entrante</button>
 <label><input id="probable" type="checkbox"> Incluir probables</label></div>
 <ul id="exploration"></ul>
+<h3>Investigación estática</h3>
+<label>Intención <select id="invest-intent"><option value="understand">Contexto</option><option value="investigate">Investigar</option><option value="impact">Impacto potencial</option><option value="locate">Localizar</option></select></label>
+<label>Texto <input id="invest-text"></label>
+<button id="invest-run">Consultar selección</button>
+<button id="flow-entries">Buscar entradas candidatas</button>
+<button id="flow-run">Candidato estático desde selección</button>
+<ul id="invest-results"></ul>
 </section>
 <section>
 <h2>Comparar snapshots</h2>
