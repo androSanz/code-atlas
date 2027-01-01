@@ -92,8 +92,8 @@ func TestSecurityBoundary(t *testing.T) {
 		t.Fatal("unsafe headers")
 	}
 	for _, path := range []string{"/app.js", "/diagram.js", "/style.css"} {
-		if w := call(s, "GET", path, "", nil); w.Code != 200 || w.Body.Len() == 0 {
-			t.Fatalf("asset %s unavailable", path)
+		if w := call(s, "GET", path, "", nil); w.Code != 404 {
+			t.Fatalf("retired asset %s still available: %d", path, w.Code)
 		}
 	}
 	for _, host := range []string{"0.0.0.0:80", "localhost:80", "127.0.0.1:0", "127.0.0.1:65536"} {

@@ -1,5 +1,7 @@
 # CodeAtlas · Backlog del MVP
 
+Consulta el [índice por etapas](README.md) para acceder a las guías de implementación y uso.
+
 Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 está implementada y verificada localmente. CA-05 está implementada y verificada localmente. CA-06 está implementada y verificada localmente. CA-07 está pendiente. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
 
 | ID | Tarea | Depende de |
@@ -33,7 +35,7 @@ Estado: implementada y verificada localmente.
 
 ## CA-03 · Análisis y resolución TypeScript/JavaScript
 
-Estado: implementada y verificada localmente. Consulta [análisis TS/JS](analisis-tsjs.md).
+Estado: implementada y verificada localmente. Consulta [análisis TS/JS](02-analisis/analisis-tsjs.md).
 
 - Extraer módulos, declaraciones, imports, exports, referencias y llamadas resolubles con Tree-sitter.
 - Resolver rutas relativas, index y subconjunto documentado de baseUrl/paths. Identificar dependencias externas.
@@ -42,7 +44,7 @@ Estado: implementada y verificada localmente. Consulta [análisis TS/JS](analisi
 
 ## CA-04 · Grafo, consultas y snapshots
 
-Estado: implementada y verificada localmente. Consulta [grafo y snapshots](grafo-y-snapshots.md).
+Estado: implementada y verificada localmente. Consulta [grafo y snapshots](03-grafo/grafo-y-snapshots.md).
 
 - Construir grafo validado, índices, ciclos y consultas de impacto entrante con límites.
 - Persistir snapshots JSON/GZIP inmutables fuera del proyecto, con escritura atómica e índice recuperable.
@@ -50,7 +52,7 @@ Estado: implementada y verificada localmente. Consulta [grafo y snapshots](grafo
 
 ## CA-05 · API local y explorador web
 
-Estado: implementada y verificada localmente. Consulta [API y explorador](api-y-explorador.md).
+Estado: implementada y verificada localmente. Consulta [API y explorador](05-interfaz/api-y-explorador.md).
 
 - Servir recursos embebidos en loopback con validación de host, origen y token de sesión.
 - Implementar progreso y cancelación, búsqueda, filtros, expansión, inspector de evidencias y navegación de ciclos e impacto.
@@ -58,7 +60,7 @@ Estado: implementada y verificada localmente. Consulta [API y explorador](api-y-
 
 ## CA-06 · Comparación y exportaciones
 
-Estado: implementada y verificada localmente. Consulta [comparación y exportación](comparacion-y-exportacion.md).
+Estado: implementada y verificada localmente. Consulta [comparación y exportación](06-intercambio/comparacion-y-exportacion.md).
 
 - Comparar snapshots compatibles por identidad estable y mostrar cambios de nodos, relaciones y evidencias.
 - Exportar JSON, GraphML, DOT y Mermaid con escape y representación de referencias no resueltas.

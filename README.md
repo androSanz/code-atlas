@@ -24,6 +24,10 @@ En Windows, usa `go build -o bin/codeatlas.exe ./cmd/codeatlas` y `./bin/codeatl
 
 La matriz de CI propuesta cubre Linux x64, Windows x64 y macOS arm64/x64. Las pruebas nativas de cada plataforma se ejecutarán cuando se configure un servicio de CI compatible.
 
+## Documentación
+
+Consulta el [índice por etapas de implementación](docs/README.md).
+
 ## Diseño y tareas
 
 - [Arquitectura del MVP](docs/propuesta-arquitectura-mvp.md)
@@ -33,9 +37,9 @@ La matriz de CI propuesta cubre Linux x64, Windows x64 y macOS arm64/x64. Las pr
 
 Tree-sitter y sus gramáticas TypeScript y JavaScript se fijan en `go.mod` y `go.sum`. Se requiere CGO para la integración nativa. La aplicación prevista funcionará sin acceso a la red durante su ejecución. Las descargas de módulos pertenecen al entorno de construcción.
 
-Las licencias de los componentes incorporados se conservan en [third_party/licenses](third_party/licenses/).
+Las licencias de los componentes incorporados se conservan en [third_party/licenses](third_party/licenses).
 
-La interfaz moderna se sirve en /modern/ desde el servidor local. Los recursos están embebidos en Go. Para reconstruirlos, consultar [la guía frontend](docs/architecture/frontend.md). El inventario de dependencias está en [frontend/THIRD_PARTY.md](frontend/THIRD_PARTY.md).
+El explorador moderno se abre en la raíz / del servidor local. La ruta /modern/ se conserva para enlaces existentes. Los recursos están embebidos en Go. Para reconstruirlos, consultar [la guía frontend](docs/05-interfaz/frontend.md). El inventario de dependencias está en [frontend/THIRD_PARTY.md](frontend/THIRD_PARTY.md).
 
 ## Flujo de desarrollo
 
@@ -65,7 +69,7 @@ La lectura usa os.Root para confinar accesos a la raíz seleccionada. Se comprue
 go run ./cmd/codeatlas analyze ./fixtures/tsjs
 ```
 
-La orden produce nodos y relaciones con evidencia y certeza. Consulta la [cobertura y las limitaciones](docs/analisis-tsjs.md).
+La orden produce nodos y relaciones con evidencia y certeza. Consulta la [cobertura y las limitaciones](docs/02-analisis/analisis-tsjs.md).
 
 ## Snapshots y consultas
 
@@ -74,7 +78,7 @@ go run ./cmd/codeatlas snapshot save ./fixtures/tsjs
 go run ./cmd/codeatlas snapshot list
 ```
 
-Usa el ID devuelto con `search`, `query`, `inspect` y `cycles`. Consulta la [guía de grafo y snapshots](docs/grafo-y-snapshots.md) para opciones y ubicación del almacén.
+Usa el ID devuelto con `search`, `query`, `inspect` y `cycles`. Consulta la [guía de grafo y snapshots](docs/03-grafo/grafo-y-snapshots.md) para opciones y ubicación del almacén.
 
 ## Explorador web local
 
@@ -82,7 +86,7 @@ Usa el ID devuelto con `search`, `query`, `inspect` y `cycles`. Consulta la [gu�
 go run ./cmd/codeatlas serve
 ```
 
-Abre la URL de loopback que imprime el comando. Permite analizar una ruta absoluta, explorar capturas e inspeccionar evidencias sin conexión. Consulta la [guía de API y explorador](docs/api-y-explorador.md).
+Abre la URL de loopback que imprime el comando. Permite analizar una ruta absoluta, explorar capturas e inspeccionar evidencias sin conexión. Consulta la [guía de API y explorador](docs/05-interfaz/api-y-explorador.md).
 
 ## Comparación y exportaciones
 
@@ -91,4 +95,4 @@ go run ./cmd/codeatlas diff ID_ANTERIOR ID_POSTERIOR
 go run ./cmd/codeatlas export --format dot ID
 ```
 
-Consulta la [guía de comparación y exportación](docs/comparacion-y-exportacion.md) para formatos, opciones y seguridad de escritura.
+Consulta la [guía de comparación y exportación](docs/06-intercambio/comparacion-y-exportacion.md) para formatos, opciones y seguridad de escritura.

@@ -19,7 +19,7 @@ flowchart TD
 
 El grafo base conserva hechos y evidencias. Las proyecciones se calculan sobre capturas validadas. La arquitectura agrega relaciones estructurales y revisiones aceptadas. La investigación utiliza el índice del grafo. Los candidatos de flujo conservan llamadas, contextos léxicos y huecos.
 
-La interfaz moderna usa Svelte y Cytoscape. El adaptador mantiene separado el motor gráfico. Vue y G6 se conservan para comparación. El explorador clásico sigue disponible.
+La interfaz moderna usa Svelte y Cytoscape. El adaptador mantiene separado el motor gráfico. Vue y G6 se conservan para comparación. El explorador moderno se sirve en /.
 
 ## Límites
 

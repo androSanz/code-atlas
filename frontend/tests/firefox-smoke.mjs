@@ -5,7 +5,7 @@ import { mkdtemp, writeFile, rm, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
-const url = new URL(process.argv[2] ?? 'http://127.0.0.1:18765/modern/');
+const url = new URL(process.argv[2] ?? 'http://127.0.0.1:18765/');
 assert.equal(url.hostname, '127.0.0.1');
 assert.equal(url.protocol, 'http:');
 const profile = await mkdtemp(join(tmpdir(), 'codeatlas-firefox-'));
@@ -184,7 +184,13 @@ try {
   await waitFor('document.body.innerText.includes("Restablecer sesión")');
   await click('Restablecer sesión');
   await waitFor('document.body.innerText.includes("Revisiones de sesión eliminadas")');
-  console.log('Búsqueda, impacto, flujo, revisión y restablecimiento verificados');
+  await click('Comparar y exportar');
+  await waitFor('document.body.innerText.includes("Captura anterior")');
+  await script('for (const s of document.querySelectorAll(".workspace form select")) { s.value=s.options[1].value; s.dispatchEvent(new Event("change",{bubbles:true})); } return true');
+  await script('document.querySelector(".workspace form button").click(); return true');
+  await waitFor('document.body.innerText.includes("Nodos ·")');
+  assert.ok(await script('return !!document.querySelector("a[download]")'));
+  console.log('Búsqueda, impacto, flujo, revisión, comparación y exportación verificados');
   }
   if (process.env.SCREENSHOT) {
     const shot = await command('WebDriver:TakeScreenshot', { full: false });

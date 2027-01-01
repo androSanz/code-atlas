@@ -3,8 +3,7 @@
     go test -count=1 ./...
     go vet ./...
     go test -race ./internal/architecture ./internal/investigation ./internal/flows ./internal/annotations ./internal/api
-    node --test internal/webassets/diagram_test.cjs
-    cd frontend
+        cd frontend
     npm run check
     npm test
     npm run build

@@ -1,6 +1,6 @@
 # Análisis estático TS/JS
 
-`codeatlas analyze <directorio>` produce un grafo JSON según [graph-v1.schema.json](../schemas/graph-v1.schema.json). Acepta las opciones de `scan`. El inventario se verifica con hashes antes de leer cada archivo para el análisis. Un archivo modificado entre ambas lecturas produce un diagnóstico y un resultado parcial.
+`codeatlas analyze <directorio>` produce un grafo JSON según [graph-v1.schema.json](../../schemas/graph-v1.schema.json). Acepta las opciones de `scan`. El inventario se verifica con hashes antes de leer cada archivo para el análisis. Un archivo modificado entre ambas lecturas produce un diagnóstico y un resultado parcial.
 
 ## Cobertura
 

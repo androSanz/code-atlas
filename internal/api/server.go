@@ -94,28 +94,9 @@ func problem(w http.ResponseWriter, status int, msg string) {
 }
 
 func (s *Server) routes() {
-	// Modern resources are built locally and embedded with the classic explorer.
+	// The embedded explorer is the default entry point.
+	s.mux.HandleFunc("GET /{$}", s.modernAsset)
 	s.mux.HandleFunc("GET /modern/", s.modernAsset)
-	s.mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		data, err := fs.ReadFile(webassets.Files, "files/index.html")
-		if err != nil {
-			problem(w, 500, "recurso no disponible")
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = io.WriteString(w, strings.ReplaceAll(string(data), "__SESSION_TOKEN__", s.token))
-	})
-	for path, typ := range map[string]string{"/diagram.js": "text/javascript; charset=utf-8", "/graph-adapter.js": "text/javascript; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8"} {
-		s.mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
-			data, err := fs.ReadFile(webassets.Files, "files"+path)
-			if err != nil {
-				problem(w, 500, "recurso no disponible")
-				return
-			}
-			w.Header().Set("Content-Type", typ)
-			_, _ = w.Write(data)
-		})
-	}
 	s.mux.HandleFunc("POST /api/v1/scans", s.startScan)
 	s.mux.HandleFunc("GET /api/v1/scans/{id}", s.scanStatus)
 	s.mux.HandleFunc("POST /api/v1/scans/{id}/cancel", s.cancelScan)
@@ -151,6 +132,9 @@ func (s *Server) routes() {
 // into the application document, never into static assets.
 func (s *Server) modernAsset(w http.ResponseWriter, r *http.Request) {
 	name := strings.TrimPrefix(r.URL.Path, "/modern/")
+	if r.URL.Path == "/" {
+		name = ""
+	}
 	if name == "licenses.txt" {
 		data, err := fs.ReadFile(webassets.Files, "files/frontend-licenses.txt")
 		if err != nil {

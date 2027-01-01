@@ -1,5 +1,7 @@
 # CodeAtlas · Propuesta de ingeniería del MVP
 
+**Lectura:** documento de planificación del MVP. Para el orden actual consulta el [índice por etapas](README.md).
+
 **Estado:** alcance aprobado con ajuste para excluir C# del MVP.  
 **Base:** CodeAtlas_Plan_MVP.md y encargo del responsable del proyecto.  
 **Alcance de esta entrega:** diseño y planificación de tareas. La implementación se gestionará por tareas.
@@ -321,6 +323,6 @@ El alcance excluye C# por decisión del responsable. La ejecución se organiza m
 
 ## Estado de implementación
 
-La cobertura y las limitaciones actuales del análisis se describen en [Análisis estático TS/JS](analisis-tsjs.md). CA-04 incorpora consultas, ciclos y persistencia. Consulta [Grafo y snapshots](grafo-y-snapshots.md).
+La cobertura y las limitaciones actuales del análisis se describen en [Análisis estático TS/JS](02-analisis/analisis-tsjs.md). CA-04 incorpora consultas, ciclos y persistencia. Consulta [Grafo y snapshots](03-grafo/grafo-y-snapshots.md).
 
-CA-05 incorpora el [explorador local](api-y-explorador.md). CA-06 incorpora [comparación y exportaciones](comparacion-y-exportacion.md).
+CA-05 incorpora el [explorador local](05-interfaz/api-y-explorador.md). CA-06 incorpora [comparación y exportaciones](06-intercambio/comparacion-y-exportacion.md).
