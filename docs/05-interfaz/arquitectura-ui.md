@@ -40,3 +40,14 @@ Los estilos globales de `frontend/src/style.css` definen colores, espaciado, foc
 ## Explorador visual
 
 SymbolExplorer mantiene el foco, la profundidad y el historial local. SymbolCard presenta tipo y ubicación observados. EvidenceView muestra la procedencia de cada relación. Fold carga el contenido al abrir el apartado y agrupa las dependencias. El límite de exploración protege la vista ante grafos grandes. Las descripciones de tarjetas proceden del tipo de nodo y no atribuyen responsabilidades de negocio.
+
+## Estado y formularios
+
+La navegación y paginación de arquitectura se mantienen en
+`frontend/src/state/architecture.svelte.ts`. Las consultas de investigación y
+flujos tienen estados independientes en `frontend/src/state/investigation.svelte.ts`.
+La aplicación coordina la selección compartida y los cambios de captura.
+
+Los campos de texto reutilizan `TextField` para asociar etiqueta, ayuda y error.
+Las rutas de proyecto y las altas de grupos usan validaciones comunes en
+`frontend/src/validation.ts`. El servidor conserva la validación definitiva.

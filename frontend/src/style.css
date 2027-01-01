@@ -66,3 +66,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f2f5f8; paddi
 summary { cursor: pointer; font-weight: 600; }
 .evidence-item { border-left: 3px solid #9aabc0; margin: .6rem 0; padding: .4rem .7rem; overflow-wrap: anywhere; }
 .evidence-item p { margin: .25rem 0; }
+
+.text-field { display: flex; flex-direction: column; gap: .2rem; }
+.text-field small { color: #435770; }
+.text-field .field-error { color: #8b1919; font-weight: 600; }
+input[aria-invalid=true] { border: 2px solid #8b1919; }

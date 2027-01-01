@@ -1,6 +1,8 @@
 <script lang="ts">
   import Button from './ui/Button.svelte';
   import Notice from './ui/Notice.svelte';
+  import TextField from './ui/TextField.svelte';
+  import { validateGroup } from './validation';
   import { onMount } from 'svelte';
   import { operation, request, type NodeFact } from './api';
   type Group = { id: string; name: string; parents: string[]; nodeIds: string[]; origin: string; review: string; reason: string };
@@ -8,6 +10,7 @@
   let { snapshot, focus, applied }: { snapshot: string; focus: NodeFact | undefined; applied: () => Promise<void> } = $props();
   let draft = $state<Sidecar>(), revision = $state(0), message = $state(''), error = $state(''), busy = $state(false);
   let name = $state(''), reason = $state(''), selected = $state('');
+  let fieldErrors = $state({ name: '', reason: '' });
   function normalize(value: Sidecar): Sidecar {
     return { ...value, groups: (value.groups ?? []).map(g => ({ ...g, parents: g.parents ?? [], nodeIds: g.nodeIds ?? [] })) };
   }
@@ -21,7 +24,8 @@
   }
   onMount(() => { void guarded(load); });
   function add() {
-    if (!draft || !name.trim() || !reason.trim()) return;
+    fieldErrors = validateGroup(name, reason);
+    if (!draft || fieldErrors.name || fieldErrors.reason) return;
     const id = crypto.randomUUID();
     draft = { ...draft, groups: [...draft.groups, { id, name: name.trim(), parents: [], nodeIds: [], origin: 'manual', review: 'proposed', reason: reason.trim() }] };
     selected = id; name = ''; reason = ''; message = 'Grupo añadido al borrador.';
@@ -81,8 +85,8 @@
     <Button disabled={busy} onclick={() => guarded(reconcile)}>Proponer reconciliación</Button>
   </div>
   <form onsubmit={e => { e.preventDefault(); add(); }}>
-    <label>Nombre del grupo <input bind:value={name} required></label>
-    <label>Motivo <input bind:value={reason} required></label>
+    <TextField id="group-name" label="Nombre del grupo" bind:value={name} error={fieldErrors.name} required/>
+    <TextField id="group-reason" label="Motivo" bind:value={reason} error={fieldErrors.reason} required/>
     <Button type="submit" variant="primary" disabled={busy}>Crear grupo</Button>
   </form>
   {#each draft.groups as group (group.id)}
