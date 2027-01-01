@@ -22,7 +22,6 @@ go test -count=1 ./...
 go vet ./...
 go test -race ./internal/architecture ./internal/investigation ./internal/flows ./internal/annotations ./internal/api ./internal/graph
 go test -v ./internal/acceptance
-node --test internal/webassets/diagram_test.cjs
 (cd frontend && npm run check && npm test)
 ~~~
 
@@ -56,7 +55,7 @@ En la misma terminal, con CHECK e ID definidos en el paso anterior
 "$CHECK/codeatlas" serve --store "$CHECK/store" --port 18765
 ~~~
 
-Abrir la URL local indicada. En /modern/ entrar en grupos, abrir una dependencia y consultar su evidencia. Localizar handle, revisar impacto y flujo. Crear una revisión de prueba, aplicarla y exportarla. Las revisiones son de sesión. En / está el explorador clásico y en /modern/prototype.html la comparación.
+Abrir la URL local indicada. En /modern/ entrar en grupos, abrir una dependencia y consultar su evidencia. Localizar handle, revisar impacto y flujo. Crear una revisión de prueba, aplicarla y exportarla. Las revisiones son de sesión. En / está el explorador moderno y en /modern/prototype.html la comparación de motores de interfaz.
 
 Con el servidor activo, desde otra terminal en la raíz del repositorio
 
@@ -96,4 +95,4 @@ La prueba de red aislada requiere un entorno autorizado con aislamiento del sist
 
 ## 6. Entrega a GPT
 
-Compartir docs/mensaje-para-gpt-verificacion.md y la última ronda de CODEX_BRIDGE.md. Añadir el informe de implementación y las rutas de evidencia si GPT tiene acceso al repositorio. Evitar enviar código de proyectos privados, snapshots o rutas sensibles sin autorización.
+Compartir docs/09-historico/mensaje-para-gpt-verificacion.md y la última ronda de docs/09-historico/CODEX_BRIDGE.md. Añadir el informe de implementación y las rutas de evidencia si GPT tiene acceso al repositorio. Evitar enviar código de proyectos privados, snapshots o rutas sensibles sin autorización.

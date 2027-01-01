@@ -2,11 +2,12 @@
   import { onMount } from 'svelte';
   import GraphView from './GraphView.svelte';
   import Annotations from './Annotations.svelte';
+  import Exchange from './Exchange.svelte';
   import { request, operation, type Snapshot, type Overview, type Group, type Dependency, type NodeFact, type EdgeFact, type Membership, type Investigation, type Flow, type Scan } from './api';
   import type { GraphData, Selection } from './graph/types';
   import { projectGroups } from './graph/project';
   let snapshots = $state<Snapshot[]>([]), snapshot = $state(''), busy = $state(false), error = $state(''), status = $state(''), rootPath = $state('');
-  let tab = $state<'architecture' | 'investigation' | 'flows' | 'annotations'>('architecture');
+  let tab = $state<'architecture' | 'investigation' | 'flows' | 'annotations' | 'exchange'>('architecture');
   let overview = $state<Overview>(), trail = $state<Group[]>([]), groups = $state<Group[]>([]), deps = $state<Dependency[]>([]);
   let members = $state<Membership[]>([]), memberNext = $state(-1), edgeIds = $state<string[]>([]), edgeNext = $state(-1);
   let selectedGroup = $state<Group>(), selectedDep = $state<Dependency>();
@@ -123,7 +124,7 @@
 
 <header>
   <div><p class="eyebrow">CODEATLAS · LOCAL</p><h1>Explorador de arquitectura</h1></div>
-  <nav><a href="/">Explorador clásico</a> · <a href="/modern/licenses.txt">Licencias</a></nav>
+  <nav><a href="/modern/licenses.txt">Licencias</a></nav>
 </header>
 <main>
   <section class="toolbar" aria-label="Capturas">
@@ -147,6 +148,7 @@
       <button class={tab === 'architecture' ? 'active' : ''} aria-current={tab === 'architecture' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('architecture')}>Arquitectura</button>
       <button class={tab === 'investigation' ? 'active' : ''} aria-current={tab === 'investigation' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('investigation')}>Investigación e impacto</button>
       <button class={tab === 'flows' ? 'active' : ''} aria-current={tab === 'flows' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('flows')}>Flujos candidatos</button>
+      <button class={tab === 'exchange' ? 'active' : ''} aria-current={tab === 'exchange' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('exchange')}>Comparar y exportar</button>
       <button class={tab === 'annotations' ? 'active' : ''} aria-current={tab === 'annotations' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('annotations')}>Revisiones</button>
     </nav>
     <div class="workspace">
@@ -216,6 +218,8 @@
               {/each}
             </ul>
           {/if}
+        {:else if tab === 'exchange'}
+          <Exchange {snapshots} {snapshot}/>
         {:else if tab === 'annotations'}
           {#key snapshot}<Annotations {snapshot} {focus} applied={reviewsApplied}/>{/key}
         {:else}

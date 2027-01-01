@@ -1,6 +1,6 @@
 # Guía de usuario
 
-Iniciar el servidor local con go run ./cmd/codeatlas serve y abrir la URL indicada. El enlace Explorador clásico abre la interfaz anterior. Desde ella se accede al explorador moderno.
+Iniciar el servidor local con go run ./cmd/codeatlas serve y abrir la URL indicada. La URL abre el explorador moderno. La pestaña Comparar y exportar permite consultar diferencias y descargar el grafo de una captura.
 
 En el explorador moderno se puede analizar una ruta absoluta o seleccionar una captura. Elegir la profundidad estructural y entrar en un grupo para explorar sus miembros. Seleccionar una dependencia permite consultar las relaciones originales y sus evidencias.
 

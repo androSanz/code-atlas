@@ -143,9 +143,9 @@ go run ./cmd/codeatlas export --format dot ID
 
 Las pruebas Go y las pruebas locales de geometría del diagrama pasaron en Linux durante la preparación del informe. Esto no verifica la distribución en otros sistemas operativos.
 
-- [Arquitectura del MVP](propuesta-arquitectura-mvp.md)
-- [Backlog](backlog-mvp.md)
-- [Análisis TS/JS](analisis-tsjs.md)
-- [Grafo y capturas](grafo-y-snapshots.md)
-- [API y explorador](api-y-explorador.md)
-- [Comparación y exportación](comparacion-y-exportacion.md)
+- [Arquitectura del MVP](../propuesta-arquitectura-mvp.md)
+- [Backlog](../backlog-mvp.md)
+- [Análisis TS/JS](../02-analisis/analisis-tsjs.md)
+- [Grafo y capturas](../03-grafo/grafo-y-snapshots.md)
+- [API y explorador](../05-interfaz/api-y-explorador.md)
+- [Comparación y exportación](../06-intercambio/comparacion-y-exportacion.md)
