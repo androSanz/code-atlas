@@ -1,5 +1,5 @@
 export type GraphNode = { id: string; label: string };
-export type GraphEdge = { id: string; source: string; target: string; label?: string };
+export type GraphEdge = { id: string; source: string; target: string; label?: string; kind?: 'hierarchy' | 'dependency' };
 export type GraphData = { nodes: GraphNode[]; edges: GraphEdge[] };
 export type Selection = { kind: 'node' | 'edge'; id: string };
 export type Engine = 'cytoscape' | 'g6';

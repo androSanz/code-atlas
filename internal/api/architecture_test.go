@@ -17,12 +17,12 @@ import (
 
 func TestArchitectureSnapshotAPI(t *testing.T) {
 	root := t.TempDir()
-	for _, dir := range []string{"a", "b"} {
+	for _, dir := range []string{"a", "b", "a/deep"} {
 		if err := os.MkdirAll(filepath.Join(root, dir), 0700); err != nil {
 			t.Fatal(err)
 		}
 	}
-	for name, src := range map[string]string{"a/a.ts": "import { f } from '../b/b'; f();", "b/b.ts": "export function f() {}"} {
+	for name, src := range map[string]string{"a/a.ts": "import { f } from '../b/b'; f();", "b/b.ts": "export function f() {}", "a/deep/c.ts": "export const c = 1;"} {
 		if err := os.WriteFile(filepath.Join(root, name), []byte(src), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -62,6 +62,29 @@ func TestArchitectureSnapshotAPI(t *testing.T) {
 	}
 	if len(view.Groups) != 2 || len(view.Dependencies) == 0 {
 		t.Fatal(w.Body.String())
+	}
+	if w = call(base + "?depth=3&levels=2"); w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	var nested struct {
+		Groups []struct {
+			Path string `json:"path"`
+		} `json:"groups"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &nested); err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, group := range nested.Groups {
+		if group.Path == "a/deep" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("nested group missing", w.Body.String())
+	}
+	if w = call(base + "?levels=9"); w.Code != 400 {
+		t.Fatal(w.Code)
 	}
 	if w = call(base + "?depth=0"); w.Code != 400 {
 		t.Fatal(w.Code)

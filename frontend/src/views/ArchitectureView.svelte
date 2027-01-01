@@ -16,7 +16,7 @@
 </script>
 
 <h2>Arquitectura</h2>
-<label>Profundidad estructural
+<label>Niveles de profundidad
   <select value={depth} disabled={busy} onchange={e => changeDepth(Number(e.currentTarget.value))}>
     {#each [1,2,3,4,5,6,7,8] as n}<option value={n}>{n}</option>{/each}
   </select>
@@ -27,6 +27,7 @@
 </nav>
 {#if overview}
   <p class="note">{overview.complete ? 'Proyección estructural' : 'Captura parcial'} · {overview.cycles.length} ciclos · {overview.unresolved.length} referencias sin resolver{overview.truncated ? ' · proyección truncada' : ''}</p>
+  <p class="note">Las líneas discontinuas indican jerarquía. Las flechas continuas indican dependencias.</p>
   <div class="graph-area">
     {#if graph.nodes.length}
       <GraphView bind:this={graphView} data={graph} {select} {fail}/>

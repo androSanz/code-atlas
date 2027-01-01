@@ -73,7 +73,12 @@ func (s *Server) architecture(w http.ResponseWriter, r *http.Request) {
 		write(w, 200, map[string]any{"memberships": page, "nextOffset": next})
 		return
 	}
-	view, err := p.Overview(q.Get("parent"))
+	levels, err := number(r, "levels", 1)
+	if err != nil || levels < 1 || levels > 8 {
+		problem(w, 400, "levels debe estar entre 1 y 8")
+		return
+	}
+	view, err := p.OverviewLevels(q.Get("parent"), levels)
 	if err != nil {
 		problem(w, 400, err.Error())
 		return

@@ -117,3 +117,56 @@ func BenchmarkBuildStructural(b *testing.B) {
 		})
 	}
 }
+
+func TestOverviewLevelsExposeNestedGroupsAndEvidence(t *testing.T) {
+	g := fixture()
+	g.Nodes = append(g.Nodes, domain.Node{ID: "deep", Kind: "File", Name: "z", Path: "b/n/deep/z.ts"})
+	p, err := Build(context.Background(), "snapshot", g, Options{Depth: 3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	shallow, err := p.OverviewLevels("", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deep, err := p.OverviewLevels("", 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byPath := func(v View) map[string]Group {
+		out := map[string]Group{}
+		for _, group := range v.Groups {
+			out[group.Path] = group
+		}
+		return out
+	}
+	first, all := byPath(shallow), byPath(deep)
+	if _, ok := first["b/n"]; ok {
+		t.Fatal("level 1 exposed a grandchild")
+	}
+	if all["b/n"].ID == "" || all["b/n/deep"].ID == "" {
+		t.Fatalf("missing nested groups: %+v", all)
+	}
+	found := false
+	for _, dep := range deep.Dependencies {
+		if dep.Source == all["a"].ID && dep.Target == all["b/n"].ID {
+			for _, id := range dep.EdgeIDs {
+				if id == "xy" {
+					found = true
+				}
+			}
+		}
+	}
+	if !found {
+		t.Fatal("nested dependency lost its original evidence")
+	}
+	nested, err := p.OverviewLevels(all["b"].ID, 1)
+	if err != nil || byPath(nested)["b/n"].ID == "" || byPath(nested)["b/n/deep"].ID != "" {
+		t.Fatalf("nested view: %+v, %v", nested, err)
+	}
+	for _, levels := range []int{0, 9} {
+		if _, err := p.OverviewLevels("", levels); err == nil {
+			t.Fatalf("accepted levels=%d", levels)
+		}
+	}
+}
