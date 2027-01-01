@@ -35,6 +35,8 @@ Tree-sitter y sus gramáticas TypeScript y JavaScript se fijan en `go.mod` y `go
 
 Las licencias de los componentes incorporados se conservan en [third_party/licenses](third_party/licenses/).
 
+La interfaz moderna se sirve en /modern/ desde el servidor local. Los recursos están embebidos en Go. Para reconstruirlos, consultar [la guía frontend](docs/architecture/frontend.md). El inventario de dependencias está en [frontend/THIRD_PARTY.md](frontend/THIRD_PARTY.md).
+
 ## Flujo de desarrollo
 
 Cada tarea se inicia en una rama `task/...` creada desde `stage`. Al finalizar se ejecutan las pruebas, se crea un commit y, si pasan, se integra la rama en `stage` mediante merge local. El flujo detallado está en `AGENTS.md`.

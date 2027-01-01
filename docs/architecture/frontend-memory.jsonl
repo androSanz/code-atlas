@@ -1,0 +1,4 @@
+{"framework":"Svelte","engine":"cytoscape","size":500,"baselinePssKiB":395846,"sampledPeakPssKiB":498410}
+{"framework":"Svelte","engine":"g6","size":500,"baselinePssKiB":396630,"sampledPeakPssKiB":540095}
+{"framework":"Vue","engine":"cytoscape","size":500,"baselinePssKiB":394564,"sampledPeakPssKiB":500406}
+{"framework":"Vue","engine":"g6","size":500,"baselinePssKiB":396173,"sampledPeakPssKiB":533269}

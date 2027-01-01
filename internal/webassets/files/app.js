@@ -48,6 +48,7 @@ async function refresh(preferred) {
   else if (snapshot) $("snapshots").value = snapshot;
   if (!$("snapshots").value && data.snapshots.length) $("snapshots").selectedIndex = 1;
   await changeSnapshot();
+  await loadArchitecture();
   if (data.issues.length) showError(new Error(data.issues.length + " snapshots no se pudieron leer."));
 }
 async function changeSnapshot() {
@@ -262,7 +263,7 @@ $("scan-form").addEventListener("submit",e => { e.preventDefault(); guarded(asyn
 }); });
 $("cancel").onclick = () => guarded(async () => { if (scan) await request("scans/" + encodeURIComponent(scan) + "/cancel",{}); });
 $("refresh").onclick = () => guarded(() => refresh());
-$("snapshots").onchange = () => guarded(changeSnapshot);
+$("snapshots").onchange = () => guarded(async () => { await changeSnapshot(); await loadArchitecture(); });
 $("search-form").onsubmit = e => { e.preventDefault(); guarded(() => search(0)); };
 $("more").onclick = () => guarded(() => search(nextSearch));
 $("reset").onclick = resetView;
@@ -362,3 +363,90 @@ async function comparePage(offset = 0) {
   $("diff-more").onclick = () => guarded(() => comparePage(data.nextOffset));
 }
 $("compare").onclick = () => guarded(() => comparePage());
+
+// Structural projection navigation uses the same snapshot as the symbol inspector.
+let archParent = "", archTrail = [], archEpoch = 0;
+async function loadArchitecture(parent = "", trail = [], offset = 0, dependencyOffset = 0) {
+  const version = ++archEpoch, current = snapshot;
+  archParent = parent; archTrail = trail;
+  for (const id of ["arch-groups","arch-deps","arch-details"]) $(id).replaceChildren();
+  $("arch-breadcrumb").textContent = ["Proyecto", ...trail.map(x => x.name)].join(" / ");
+  $("arch-status").textContent = "";
+  if (!current) return;
+  const depth = $("arch-depth").value;
+  const params = {depth,parent,offset,dependencyOffset};
+  const data = await operation("architecture",params);
+  if (version !== archEpoch || current !== snapshot) return;
+  $("arch-status").textContent = (data.complete ? "" : "Análisis parcial. ") +
+    (data.truncated ? "Vista truncada. " : "") +
+    data.unclassified.length + " elementos sin clasificar · " + data.unresolved.length +
+    " referencias sin resolver · " + data.cycles.length + " ciclos agregados";
+  architectureGraph.setData(data, group => guarded(() => loadArchitecture(group.id,[...trail,group])));
+  for (const group of data.groups) buttonItem($("arch-groups"),
+    group.name + " · " + group.directMembers + " archivos directos · " + group.children + " subgrupos",
+    async () => {
+      if (group.id !== data.parent) await loadArchitecture(group.id,[...trail,group]);
+      async function showMembers(offset = 0) {
+        const members = await operation("architecture",{depth,group:group.id,offset});
+        if (current !== snapshot) return;
+        if (!offset) $("arch-details").replaceChildren();
+        for (const m of members.memberships) buttonItem($("arch-details"),m.path,async () => {
+          const n = await operation("node",{id:m.nodeId}); selectNode(n);
+        });
+        if (members.nextOffset >= 0) buttonItem($("arch-details"),"Más miembros",() => showMembers(members.nextOffset));
+      }
+      await showMembers();
+      buttonItem($("arch-details"),"Impacto potencial del grupo",async () => {
+        const result=await operation("investigation",{intent:"impact",focus:group.id,depth:2,limit:100,direction:"in"});
+        $("arch-details").replaceChildren(result.warning+(result.truncated?" Resultado truncado.":""));
+        for (const item of result.results) buttonItem($("arch-details"),item.node.name+" · "+item.reason,
+          () => inspectValue(item,"Camino de impacto potencial"));
+      });
+    });
+  const names = new Map(data.groups.map(g => [g.id,g.name]));
+  for (const d of data.dependencies) buttonItem($("arch-deps"),
+    (names.get(d.source) || d.source) + " → " + (d.external ? "Externa " + d.target : names.get(d.target) || d.target) +
+    " · " + Object.entries(d.counts).map(([k,v]) => k + " " + v).join(", "), async () => {
+      $("arch-details").replaceChildren();
+      async function showContributions(offset = 0) {
+        const contributions = await operation("architecture",{depth,parent,dependency:d.id,offset});
+        if (!offset) $("arch-details").replaceChildren();
+        for (const id of contributions.edgeIds) buttonItem($("arch-details"),id,async () => {
+          const edge = await operation("edge",{id}); inspectValue(edge,"Evidencia de relación original");
+        });
+        if (contributions.nextOffset >= 0) buttonItem($("arch-details"),"Más contribuciones",() => showContributions(contributions.nextOffset));
+      }
+      await showContributions();
+    });
+  if (data.cycles.length) buttonItem($("arch-details"),"Ver ciclos agregados",async () => {
+    $("arch-details").replaceChildren();
+    for (const cycle of data.cycles) buttonItem($("arch-details"),cycle.map(id=>names.get(id)||id).join(" · "),
+      () => inspectValue(cycle,"Ciclo de grupos estructurales"));
+  });
+  if (data.unresolved.length || data.unclassified.length) buttonItem($("arch-details"),"Inspeccionar elementos sin resolver o clasificar",async () => {
+    $("arch-details").replaceChildren();
+    for (const id of data.unresolved.slice(0,100)) buttonItem($("arch-details"),"Referencia · "+id,async () => inspectValue(await operation("edge",{id})));
+    for (const id of data.unclassified.slice(0,100)) buttonItem($("arch-details"),"Sin clasificar · "+id,async () => inspectValue(await operation("node",{id})));
+    if (data.unresolved.length>100 || data.unclassified.length>100) $("arch-details").append("Se muestran los primeros 100 de cada tipo.");
+  });
+  if (data.nextGroupOffset >= 0) buttonItem($("arch-groups"),"Más grupos",() => loadArchitecture(parent,trail,data.nextGroupOffset,dependencyOffset));
+  if (data.nextDependencyOffset >= 0) buttonItem($("arch-deps"),"Más dependencias",() => loadArchitecture(parent,trail,offset,data.nextDependencyOffset));
+  if (trail.length) {
+    const back = document.createElement("button"); back.textContent = "Volver";
+    back.onclick = () => guarded(() => loadArchitecture(trail.length > 1 ? trail[trail.length-2].id : "",trail.slice(0,-1)));
+    $("arch-breadcrumb").append(" ",back);
+  }
+}
+$("arch-root").onclick = () => guarded(() => loadArchitecture());
+$("arch-depth").onchange = () => guarded(() => loadArchitecture());
+
+
+const architectureGraph = createGraphAdapter($("arch-graph"),svg,activate);
+
+$("flow-entries").onclick = () => guarded(async () => {
+  if (!snapshot) throw new Error("Selecciona una captura.");
+  const data=await operation("flow",{entries:true,limit:100});
+  const list=$("invest-results");list.replaceChildren("Entradas candidatas por exportación.");
+  for (const entry of data.entries) buttonItem(list,entry.node.name+" · "+entry.reason,() => {selectNode(entry.node);inspectValue(entry);});
+  if (data.truncated) list.append(" Lista truncada.");
+});

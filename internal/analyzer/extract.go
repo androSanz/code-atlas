@@ -30,6 +30,7 @@ type exportTarget struct {
 }
 
 type pending struct {
+	context                            []domain.SyntaxContext
 	source, kind, name, receiver, spec string
 	scope                              *scope
 	span                               domain.Range
@@ -61,11 +62,16 @@ func newScope(parent *scope, kind, owner, qualified, classID string) *scope {
 	return &scope{parent: parent, kind: kind, owner: owner, qualified: qualified, classID: classID, bindings: map[string][]binding{}}
 }
 
+type controlScope struct {
+	owner   string
+	context domain.SyntaxContext
+}
 type extractor struct {
-	ctx    context.Context
-	source []byte
-	m      *module
-	steps  int
+	controls []controlScope
+	ctx      context.Context
+	source   []byte
+	m        *module
+	steps    int
 }
 
 func extract(ctx context.Context, file string, lang syntax.Language, source []byte) (*module, error) {
@@ -202,7 +208,15 @@ func (e *extractor) reference(s *scope, kind, name, receiver, spec, mode string,
 	if len(name) > 256 {
 		name = "<dynamic>"
 	}
-	e.m.refs = append(e.m.refs, pending{source: s.owner, kind: kind, name: name, receiver: receiver, spec: spec, scope: s, span: n.Range(), mode: mode})
+	contexts := []domain.SyntaxContext{}
+	if kind == "CALLS" {
+		for _, control := range e.controls {
+			if control.owner == s.owner {
+				contexts = append(contexts, control.context)
+			}
+		}
+	}
+	e.m.refs = append(e.m.refs, pending{source: s.owner, kind: kind, name: name, receiver: receiver, spec: spec, scope: s, span: n.Range(), mode: mode, context: contexts})
 }
 
 func (e *extractor) walk(n syntax.Node, s *scope, export string, depth int) error {
@@ -220,6 +234,35 @@ func (e *extractor) walk(n syntax.Node, s *scope, export string, depth int) erro
 		return nil
 	}
 	kind := n.Kind()
+	// Record lexical branches around calls. Conditions themselves are traversed
+	// without the branch annotation. Nested function owners do not inherit it.
+	if kind == "if_statement" || kind == "ternary_expression" {
+		consequence, alternative := n.Field("consequence"), n.Field("alternative")
+		for _, child := range n.Children() {
+			label := ""
+			if consequence.Valid() && same(child, consequence) {
+				label = "then"
+			}
+			if alternative.Valid() && same(child, alternative) {
+				label = "else"
+			}
+			if label != "" {
+				e.controls = append(e.controls, controlScope{s.owner, domain.SyntaxContext{Kind: label, Range: child.Range()}})
+			}
+			err := e.walk(child, s, "", depth+1)
+			if label != "" {
+				e.controls = e.controls[:len(e.controls)-1]
+			}
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if kind == "switch_case" || kind == "switch_default" || kind == "catch_clause" || kind == "await_expression" {
+		e.controls = append(e.controls, controlScope{s.owner, domain.SyntaxContext{Kind: kind, Range: n.Range()}})
+		defer func() { e.controls = e.controls[:len(e.controls)-1] }()
+	}
 	switch kind {
 	case "comment", "string", "template_string", "regex", "ERROR":
 		// Template substitutions are visited separately below.

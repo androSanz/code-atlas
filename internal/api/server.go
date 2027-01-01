@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"mime"
 	"net"
 	"net/http"
 	"path/filepath"
@@ -16,6 +17,7 @@ import (
 	"strings"
 	"sync"
 
+	"codeatlas/internal/annotations"
 	"codeatlas/internal/graph"
 	"codeatlas/internal/storage"
 	"codeatlas/internal/webassets"
@@ -29,6 +31,7 @@ type Server struct {
 	mu          sync.Mutex
 	cache       map[string]*graph.Index
 	order       []string
+	reviews     map[string]annotations.Sidecar
 }
 
 // New requires the exact IPv4 loopback listener address, including its port.
@@ -45,7 +48,7 @@ func New(host string, store *storage.Store) (*Server, error) {
 	if _, err := rand.Read(key[:]); err != nil {
 		return nil, err
 	}
-	s := &Server{host: host, token: hex.EncodeToString(key[:]), store: store, scans: newScans(store), mux: http.NewServeMux(), cache: map[string]*graph.Index{}}
+	s := &Server{host: host, token: hex.EncodeToString(key[:]), store: store, scans: newScans(store), mux: http.NewServeMux(), cache: map[string]*graph.Index{}, reviews: map[string]annotations.Sidecar{}}
 	s.routes()
 	return s, nil
 }
@@ -91,6 +94,8 @@ func problem(w http.ResponseWriter, status int, msg string) {
 }
 
 func (s *Server) routes() {
+	// Modern resources are built locally and embedded with the classic explorer.
+	s.mux.HandleFunc("GET /modern/", s.modernAsset)
 	s.mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		data, err := fs.ReadFile(webassets.Files, "files/index.html")
 		if err != nil {
@@ -100,7 +105,7 @@ func (s *Server) routes() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		_, _ = io.WriteString(w, strings.ReplaceAll(string(data), "__SESSION_TOKEN__", s.token))
 	})
-	for path, typ := range map[string]string{"/diagram.js": "text/javascript; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8"} {
+	for path, typ := range map[string]string{"/diagram.js": "text/javascript; charset=utf-8", "/graph-adapter.js": "text/javascript; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8"} {
 		s.mux.HandleFunc("GET "+path, func(w http.ResponseWriter, r *http.Request) {
 			data, err := fs.ReadFile(webassets.Files, "files"+path)
 			if err != nil {
@@ -132,7 +137,51 @@ func (s *Server) routes() {
 	})
 	s.mux.HandleFunc("GET /api/v1/diff", s.compareSnapshots)
 	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/export", s.exportSnapshot)
+	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/architecture", s.architecture)
+	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/annotations", s.getAnnotations)
+	s.mux.HandleFunc("POST /api/v1/snapshots/{id}/annotations", s.setAnnotations)
+	s.mux.HandleFunc("POST /api/v1/snapshots/{id}/annotations/reset", s.resetAnnotations)
+	s.mux.HandleFunc("POST /api/v1/snapshots/{id}/annotations/reconcile", s.reconcileAnnotations)
+	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/investigation", s.investigate)
+	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/flow", s.flow)
 	s.mux.HandleFunc("GET /api/v1/snapshots/{id}/{operation}", s.graphQuery)
+}
+
+// modernAsset serves only embedded build output. The session token is inserted
+// into the application document, never into static assets.
+func (s *Server) modernAsset(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimPrefix(r.URL.Path, "/modern/")
+	if name == "licenses.txt" {
+		data, err := fs.ReadFile(webassets.Files, "files/frontend-licenses.txt")
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = w.Write(data)
+		return
+	}
+	if name == "" {
+		name = "index.html"
+	}
+	if !fs.ValidPath(name) || (name != "index.html" && name != "prototype.html" && !strings.HasPrefix(name, "assets/")) {
+		http.NotFound(w, r)
+		return
+	}
+	data, err := fs.ReadFile(webassets.Files, "files/modern/"+name)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if name == "index.html" {
+		data = []byte(strings.ReplaceAll(string(data), "__SESSION_TOKEN__", s.token))
+	}
+	typ := mime.TypeByExtension(filepath.Ext(name))
+	if typ == "" {
+		typ = "application/octet-stream"
+	}
+	w.Header().Set("Content-Type", typ)
+	_, _ = w.Write(data)
 }
 
 func (s *Server) startScan(w http.ResponseWriter, r *http.Request) {

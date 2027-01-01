@@ -1,0 +1,146 @@
+[
+  {
+    "size": 6,
+    "framework": "Svelte",
+    "engine": "cytoscape",
+    "timesMs": [
+      18,
+      12,
+      17,
+      12,
+      11
+    ]
+  },
+  {
+    "size": 6,
+    "framework": "Svelte",
+    "engine": "g6",
+    "timesMs": [
+      202,
+      33,
+      20,
+      18,
+      17
+    ]
+  },
+  {
+    "size": 6,
+    "framework": "Vue",
+    "engine": "cytoscape",
+    "timesMs": [
+      10,
+      9,
+      12,
+      14,
+      8
+    ]
+  },
+  {
+    "size": 6,
+    "framework": "Vue",
+    "engine": "g6",
+    "timesMs": [
+      19,
+      17,
+      19,
+      20,
+      19
+    ]
+  },
+  {
+    "size": 100,
+    "framework": "Svelte",
+    "engine": "cytoscape",
+    "timesMs": [
+      41,
+      35,
+      37,
+      25,
+      22
+    ]
+  },
+  {
+    "size": 100,
+    "framework": "Svelte",
+    "engine": "g6",
+    "timesMs": [
+      268,
+      85,
+      68,
+      59,
+      60
+    ]
+  },
+  {
+    "size": 100,
+    "framework": "Vue",
+    "engine": "cytoscape",
+    "timesMs": [
+      29,
+      25,
+      20,
+      37,
+      27
+    ]
+  },
+  {
+    "size": 100,
+    "framework": "Vue",
+    "engine": "g6",
+    "timesMs": [
+      50,
+      64,
+      73,
+      59,
+      72
+    ]
+  },
+  {
+    "size": 500,
+    "framework": "Svelte",
+    "engine": "cytoscape",
+    "timesMs": [
+      155,
+      145,
+      115,
+      99,
+      82
+    ]
+  },
+  {
+    "size": 500,
+    "framework": "Svelte",
+    "engine": "g6",
+    "timesMs": [
+      440,
+      234,
+      242,
+      213,
+      177
+    ]
+  },
+  {
+    "size": 500,
+    "framework": "Vue",
+    "engine": "cytoscape",
+    "timesMs": [
+      108,
+      91,
+      86,
+      82,
+      83
+    ]
+  },
+  {
+    "size": 500,
+    "framework": "Vue",
+    "engine": "g6",
+    "timesMs": [
+      218,
+      207,
+      187,
+      194,
+      196
+    ]
+  }
+]

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "annotations-v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "annotations-v1"
+    },
+    "rootId": {
+      "type": "string"
+    },
+    "graphFingerprint": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nodeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "origin": {
+            "enum": [
+              "manual",
+              "inferred",
+              "detected"
+            ]
+          },
+          "review": {
+            "enum": [
+              "proposed",
+              "accepted",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "parents",
+          "nodeIds",
+          "origin",
+          "review",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "rootId",
+    "graphFingerprint",
+    "revision",
+    "groups"
+  ],
+  "additionalProperties": false
+}
