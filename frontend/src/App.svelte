@@ -45,7 +45,7 @@
   function makeGraph() { graph = projectGroups(groups, deps); }
   async function loadOverview(parent = '', append = false) {
     const page = await op<Overview>('architecture', {
-      depth: architectureDepth, parent, limit: 100,
+      depth: architectureDepth, levels: architectureDepth, parent, limit: 100,
       offset: append ? (overview!.nextGroupOffset < 0 ? 2147483647 : overview!.nextGroupOffset) : 0,
       dependencyOffset: append ? (overview!.nextDependencyOffset < 0 ? 2147483647 : overview!.nextDependencyOffset) : 0
     });
@@ -69,7 +69,17 @@
   }
   async function enter(g: Group) {
     if (g.id === overview?.parent) return;
-    await loadOverview(g.id); trail = [...trail, g];
+    // A depth-expanded view can expose grandchildren directly. Preserve the
+    // intermediate breadcrumbs when entering one of them.
+    const path: Group[] = [g];
+    const seen = new Set([g.id]);
+    let parent = g.parent;
+    while (parent && parent !== overview?.parent && !seen.has(parent)) {
+      const ancestor = groups.find(item => item.id === parent);
+      if (!ancestor) break;
+      path.unshift(ancestor); seen.add(ancestor.id); parent = ancestor.parent;
+    }
+    await loadOverview(g.id); trail = [...trail, ...path];
   }
   async function back(index: number) {
     const next = trail.slice(0, index);
@@ -99,7 +109,11 @@
   function selectGraph(s: Selection) {
     void run(async () => {
       if (s.kind === 'node') { const g = groups.find(x => x.id === s.id); if (g) await inspectGroup(g); }
-      else { const d = deps.find(x => x.id === s.id); if (d) await inspectDep(d); }
+      else {
+        const link = graph.edges.find(e => e.id === s.id && e.kind === 'hierarchy');
+        if (link) { const g = groups.find(x => x.id === link.target); if (g) await inspectGroup(g); return; }
+        const d = deps.find(x => x.id === s.id); if (d) await inspectDep(d);
+      }
     });
   }
   async function investigate(intent: 'locate' | 'investigate' | 'impact', id = '') {

@@ -1,6 +1,6 @@
 export type NodeFact = { id: string; kind: string; name: string; qualifiedName: string; path?: string; range?: unknown };
 export type EdgeFact = { id: string; source: string; target?: string; kind: string; resolution: string; confidence: string; evidence: unknown[] };
-export type Group = { id: string; parent?: string; name: string; path: string; origin: string; directMembers: number; children: number };
+export type Group = { id: string; parent?: string; parents?: string[]; name: string; path: string; origin: string; directMembers: number; children: number };
 export type Dependency = { id: string; source: string; target: string; external?: boolean; counts: Record<string, number> };
 export type Overview = { parent: string; groups: Group[]; dependencies: Dependency[]; cycles: string[][]; complete: boolean; truncated: boolean; nextGroupOffset: number; nextDependencyOffset: number; unresolved: string[]; diagnostics: string[] };
 export type Membership = { groupId: string; nodeId: string; path: string; rule: string };

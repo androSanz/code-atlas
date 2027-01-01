@@ -149,6 +149,23 @@ try {
     for (let i=0;i<100;i++) { if (await script('return Boolean(' + expression + ')')) return; await delay(100); }
     throw Error('No se cumplió: ' + expression + '\n' + await script('return document.body.innerText'));
   };
+  if (process.env.DEPTH_PATH) {
+    const setDepth = async value => {
+      await script('const s=document.querySelector(".workspace select"); s.value=' + JSON.stringify(String(value)) + '; s.dispatchEvent(new Event("change",{bubbles:true})); return true');
+      await waitFor('document.querySelector(".workspace .panel")?.getAttribute("aria-busy") === "false"');
+    };
+    const hasPath = 'Array.from(document.querySelectorAll(".workspace .items button")).some(b=>b.textContent.includes(' + JSON.stringify(process.env.DEPTH_PATH) + '))';
+    await setDepth(1);
+    assert.equal(await script('return Boolean(' + hasPath + ')'), false, 'Deep group visible at level 1');
+    await setDepth(3);
+    await waitFor(hasPath);
+    const parentPath = process.env.DEPTH_PATH.split('/').slice(0, -1).join('/');
+    await script('const item=Array.from(document.querySelectorAll(".workspace .items li")).find(li=>li.querySelector("button")?.textContent.trim().startsWith(' + JSON.stringify(parentPath + ' ·') + ')); if(!item) throw Error("parent missing"); item.querySelectorAll("button")[1].click(); return true');
+    await waitFor('Array.from(document.querySelectorAll(".crumbs button")).some(b=>b.textContent.trim() === ' + JSON.stringify(parentPath.split('/').at(-1)) + ')');
+    await script('document.querySelector(".crumbs button").click(); return true');
+    await waitFor(hasPath);
+    console.log('Profundidad 1 y 3 verificadas:', process.env.DEPTH_PATH);
+  }
   const click = async text => {
     await script('const b=Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes(' + JSON.stringify(text) + ') && !b.disabled); if(!b) throw Error("button missing"); b.focus(); b.click(); return true');
   };

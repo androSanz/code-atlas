@@ -21,9 +21,17 @@ type View struct {
 	Diagnostics  []string     `json:"diagnostics"`
 }
 
-// Overview rolls dependencies up to the children of parent. Direct members of
-// parent remain represented by parent itself when navigating inside a group.
+// Overview returns the immediate children for existing callers.
 func (p *Projection) Overview(parent string) (View, error) {
+	return p.OverviewLevels(parent, 1)
+}
+
+// OverviewLevels includes descendants up to levels edges below parent.
+// Direct members of parent remain represented by parent itself.
+func (p *Projection) OverviewLevels(parent string, levels int) (View, error) {
+	if levels < 1 || levels > 8 {
+		return View{}, fmt.Errorf("levels must be 1..8")
+	}
 	if parent == "" {
 		parent = p.Root
 	}
@@ -35,8 +43,28 @@ func (p *Projection) Overview(parent string) (View, error) {
 		return View{}, fmt.Errorf("unknown group")
 	}
 	v := View{ProjectionID: p.ID, SnapshotID: p.SnapshotID, Parent: parent, Groups: []Group{}, Dependencies: []Dependency{}, Unclassified: p.Unclassified, Unresolved: p.Unresolved, Complete: p.Complete, Truncated: p.Truncated, Diagnostics: p.Diagnostics}
+	children := map[string][]string{}
 	for _, g := range p.Groups {
-		if HasParent(g, parent) || (g.ID == parent && g.DirectMembers > 0) {
+		for _, id := range GroupParents(g) {
+			children[id] = append(children[id], g.ID)
+		}
+	}
+	included := map[string]bool{parent: true}
+	frontier := []string{parent}
+	for depth := 0; depth < levels && len(frontier) > 0; depth++ {
+		next := []string{}
+		for _, id := range frontier {
+			for _, child := range children[id] {
+				if !included[child] {
+					included[child] = true
+					next = append(next, child)
+				}
+			}
+		}
+		frontier = next
+	}
+	for _, g := range p.Groups {
+		if included[g.ID] && (g.ID != parent || g.DirectMembers > 0) {
 			v.Groups = append(v.Groups, g)
 		}
 	}
