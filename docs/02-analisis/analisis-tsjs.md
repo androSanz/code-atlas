@@ -24,4 +24,4 @@ Las identidades se derivan del tipo, ruta y nombre cualificado. Los símbolos du
 go run ./cmd/codeatlas analyze ./fixtures/tsjs
 ```
 
-El código de salida es 0 para un grafo completo según las reglas soportadas, 3 para un resultado parcial y 1 para un error. Una referencia sin resolver por sí sola no convierte el resultado en parcial. Los snapshots y las consultas interactivas corresponden a tareas posteriores.
+El código de salida es 0 para un grafo completo según las reglas soportadas, 3 para un resultado parcial y 1 para un error. Una referencia sin resolver por sí sola no convierte el resultado en parcial. Para capturas y consultas, ver [Grafo y snapshots](../03-grafo/grafo-y-snapshots.md).

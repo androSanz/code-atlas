@@ -86,7 +86,7 @@ Usa el ID devuelto con `search`, `query`, `inspect` y `cycles`. Consulta la [gu�
 go run ./cmd/codeatlas serve
 ```
 
-Abre la URL de loopback que imprime el comando. Permite analizar una ruta absoluta, explorar capturas e inspeccionar evidencias sin conexión. Consulta la [guía de API y explorador](docs/05-interfaz/api-y-explorador.md).
+Abre la URL de loopback que imprime el comando. Permite analizar una ruta absoluta, explorar capturas e inspeccionar evidencias sin conexión. Consulta la [guía de API](docs/05-interfaz/api.md).
 
 ## Comparación y exportaciones
 

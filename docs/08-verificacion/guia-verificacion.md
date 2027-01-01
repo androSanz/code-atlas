@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Verificar la implementación maestra y reunir evidencia para GPT. El resultado esperado es un informe con resultados observados, límites y referencias a archivos. El estado global sigue siendo PARTIAL mientras falten las verificaciones de plataforma, aislamiento y usuarios.
+Verificar la CLI, la API y la interfaz con fixtures sintéticos. Registrar resultados y límites de las comprobaciones de plataforma, aislamiento y usuarios.
 
 ## Preparación
 
@@ -55,7 +55,7 @@ En la misma terminal, con CHECK e ID definidos en el paso anterior
 "$CHECK/codeatlas" serve --store "$CHECK/store" --port 18765
 ~~~
 
-Abrir la URL local indicada. En /modern/ entrar en grupos, abrir una dependencia y consultar su evidencia. Localizar handle, revisar impacto y flujo. Crear una revisión de prueba, aplicarla y exportarla. Las revisiones son de sesión. En / está el explorador moderno y en /modern/prototype.html la comparación de motores de interfaz.
+Abrir la URL local indicada. En / entrar en grupos, abrir una dependencia y consultar su evidencia. Localizar handle, revisar impacto y flujo. Crear una revisión de prueba, aplicarla y exportarla. Las revisiones son de sesión. En / está el explorador moderno y en /modern/prototype.html la comparación de motores de interfaz.
 
 Con el servidor activo, desde otra terminal en la raíz del repositorio
 
@@ -64,7 +64,7 @@ SEARCH=handle node frontend/tests/firefox-smoke.mjs
 COMPARE=1 node frontend/tests/firefox-smoke.mjs
 ~~~
 
-El smoke usa Firefox y un perfil temporal, y verifica navegación por teclado, búsqueda, impacto, flujo y revisión. La comparación mide cuatro combinaciones sobre datos sintéticos y comprueba recursos locales y CSP. Requiere Firefox y puertos loopback 18765 y 2829 disponibles. Detener el servidor propio con Ctrl+C al terminar.
+El smoke usa Firefox y un perfil temporal, y verifica navegación por teclado, búsqueda, impacto, flujo y revisión, comparación y exportación. La comparación de motores mide cuatro combinaciones sobre datos sintéticos y comprueba recursos locales y CSP. Requiere Firefox y puertos loopback 18765 y 2829 disponibles. Detener el servidor propio con Ctrl+C al terminar.
 
 ## 4. Reconstrucción offline del frontend
 
@@ -92,7 +92,3 @@ El archivo usa los archivos registrados en HEAD. Comparar los recursos generados
 Comprobar controles con teclado y estados vacío, parcial y error. Las revisiones aceptadas deben aparecer en la proyección y la reconciliación debe pedir revisión ante cambios de fingerprint.
 
 La prueba de red aislada requiere un entorno autorizado con aislamiento del sistema operativo. Verificar builds nativos en Windows y macOS con CGO. La evaluación con usuarios y corpus real requiere autorización del propietario. Registrar cada verificación no realizada como NOT MEASURED o BLOCKED con su motivo.
-
-## 6. Entrega a GPT
-
-Compartir docs/09-historico/mensaje-para-gpt-verificacion.md y la última ronda de docs/09-historico/CODEX_BRIDGE.md. Añadir el informe de implementación y las rutas de evidencia si GPT tiene acceso al repositorio. Evitar enviar código de proyectos privados, snapshots o rutas sensibles sin autorización.
