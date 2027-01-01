@@ -174,6 +174,17 @@ try {
   assert.ok(await script('return document.querySelector("a.skip-link")?.getAttribute("href") === "#contenido" && !!document.querySelector("main#contenido")'));
   assert.ok(await script('return !!document.querySelector("nav[aria-label=Vistas] button[aria-current=page]")'));
   assert.ok(await script('return !!document.querySelector("[role=status]") && !!document.querySelector("[role=alert]")'));
+  const unnamed = await script(`return Array.from(document.querySelectorAll('input:not([type=hidden]),select,button')).filter(e => {
+    const name = e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || Array.from(e.labels || []).map(l=>l.textContent).join(' ') || (e.tagName === 'BUTTON' ? e.textContent : '');
+    return !name.trim();
+  }).map(e=>e.outerHTML.slice(0,160))`);
+  assert.deepEqual(unnamed, [], 'Controls without accessible names');
+  await script('document.querySelector(".skip-link").focus(); return true');
+  await command('WebDriver:PerformActions', { actions: [{ type: 'key', id: 'keyboard', actions: [
+    { type: 'keyDown', value: '\uE007' }, { type: 'keyUp', value: '\uE007' }
+  ] }] });
+  assert.ok(await script('return document.activeElement.id === "contenido"'));
+
   await script('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("Investigación e impacto")).focus(); return true');
   await command('WebDriver:PerformActions', { actions: [{ type: 'key', id: 'keyboard', actions: [
     { type: 'keyDown', value: '\uE007' }, { type: 'keyUp', value: '\uE007' }

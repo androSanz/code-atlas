@@ -12,9 +12,12 @@
   import Panel from './ui/Panel.svelte';
   import Notice from './ui/Notice.svelte';
   import ViewNav from './ui/ViewNav.svelte';
-  import { request, operation, type Snapshot, type Overview, type Group, type Dependency, type NodeFact, type EdgeFact, type Membership, type Investigation, type Flow, type Scan } from './api';
-  import type { GraphData, Selection } from './graph/types';
-  import { projectGroups } from './graph/project';
+  import { request, operation, type Snapshot, type Group, type Dependency, type NodeFact, type EdgeFact, type Membership, type Scan } from './api';
+  import type { Selection } from './graph/types';
+  import { ArchitectureState } from './state/architecture.svelte';
+  import { InvestigationState, FlowState } from './state/investigation.svelte';
+  import TextField from './ui/TextField.svelte';
+  import { validateRoot } from './validation';
   let snapshots = $state<Snapshot[]>([]), snapshot = $state(''), busy = $state(false), error = $state(''), status = $state(''), rootPath = $state('');
   let tab = $state<'architecture' | 'symbols' | 'investigation' | 'flows' | 'annotations' | 'exchange'>('architecture');
   const views = [
@@ -25,14 +28,17 @@
     { id: 'exchange', label: 'Comparar y exportar' },
     { id: 'annotations', label: 'Revisiones' }
   ] as const;
-  let overview = $state<Overview>(), trail = $state<Group[]>([]), groups = $state<Group[]>([]), deps = $state<Dependency[]>([]);
+  const architecture = new ArchitectureState();
+  let overview = $derived(architecture.overview), trail = $derived(architecture.trail);
+  let groups = $derived(architecture.groups), deps = $derived(architecture.dependencies), graph = $derived(architecture.graph);
   let members = $state<Membership[]>([]), memberNext = $state(-1), edgeIds = $state<string[]>([]), edgeNext = $state(-1);
   let selectedGroup = $state<Group>(), selectedDep = $state<Dependency>();
   let detail = $state<unknown>(null), detailTitle = $state('Detalle'), focus = $state<NodeFact>();
-  let architectureDepth = $state(2), symbolFocus = $state(''), selectedEdge = $state<EdgeFact>();
-  let text = $state(''), depth = $state(2), direction = $state('in'), probable = $state(false);
-  let results = $state<Investigation>(), entries = $state<{ node: NodeFact; reason: string }[]>([]), entryTruncated = $state(false), flow = $state<Flow>();
-  let graph = $state<GraphData>({ nodes: [], edges: [] });
+  let rootError = $state('');
+  let symbolFocus = $state(''), selectedEdge = $state<EdgeFact>();
+  const investigation = new InvestigationState(), flows = new FlowState();
+  let results = $derived(investigation.results), entries = $derived(flows.entries);
+  let entryTruncated = $derived(flows.truncated), flow = $derived(flows.flow);
   let scan = $state<Scan>();
   const fail = (e: unknown) => { error = e instanceof Error ? e.message : String(e); };
   async function run(action: () => Promise<void>) {
@@ -45,48 +51,28 @@
     selectedGroup = undefined; selectedDep = undefined; members = []; edgeIds = [];
     memberNext = edgeNext = -1; detail = null; focus = undefined; selectedEdge = undefined; detailTitle = 'Detalle';
   }
-  function makeGraph() { graph = projectGroups(groups, deps); }
   async function loadOverview(parent = '', append = false) {
-    const page = await op<Overview>('architecture', {
-      depth: 8, levels: architectureDepth, parent, limit: 100,
-      offset: append ? (overview!.nextGroupOffset < 0 ? 2147483647 : overview!.nextGroupOffset) : 0,
-      dependencyOffset: append ? (overview!.nextDependencyOffset < 0 ? 2147483647 : overview!.nextDependencyOffset) : 0
-    });
-    groups = append ? [...groups, ...page.groups] : page.groups;
-    deps = append ? [...deps, ...page.dependencies] : page.dependencies;
-    overview = page; makeGraph();
+    await architecture.load(snapshot, parent, append);
     if (!append) resetDetail();
   }
   async function refresh(preferred = '') {
     const data = await request<{ snapshots: Snapshot[]; issues: unknown[] }>('snapshots');
     snapshots = data.snapshots ?? [];
     snapshot = snapshots.find(s => s.id === (preferred || snapshot))?.id ?? snapshots[0]?.id ?? '';
-    symbolFocus = ''; trail = []; overview = undefined; groups = []; deps = []; results = undefined; flow = undefined; entries = [];
-    resetDetail(); makeGraph();
+    symbolFocus = ''; architecture.reset(); investigation.reset(); flows.reset();
+    resetDetail();
     if (snapshot) await loadOverview();
     if (data.issues?.length) status = data.issues.length + ' capturas no se pudieron leer.';
   }
   async function changeSnapshot() {
-    symbolFocus = ''; trail = []; results = undefined; flow = undefined; entries = []; resetDetail();
+    symbolFocus = ''; architecture.reset(); investigation.reset(); flows.reset(); resetDetail();
     if (snapshot) await loadOverview();
   }
   async function enter(g: Group) {
-    if (g.id === overview?.parent) return;
-    // A depth-expanded view can expose grandchildren directly. Preserve the
-    // intermediate breadcrumbs when entering one of them.
-    const path: Group[] = [g];
-    const seen = new Set([g.id]);
-    let parent = g.parent;
-    while (parent && parent !== overview?.parent && !seen.has(parent)) {
-      const ancestor = groups.find(item => item.id === parent);
-      if (!ancestor) break;
-      path.unshift(ancestor); seen.add(ancestor.id); parent = ancestor.parent;
-    }
-    await loadOverview(g.id); trail = [...trail, ...path];
+    await architecture.enter(snapshot, g); resetDetail();
   }
   async function back(index: number) {
-    const next = trail.slice(0, index);
-    await loadOverview(next.at(-1)?.id ?? ''); trail = next;
+    await architecture.back(snapshot, index); resetDetail();
   }
   async function inspectGroup(g: Group, append = false) {
     const page = await op<{ memberships: Membership[]; nextOffset: number }>('architecture', { depth: 8, group: g.id, limit: 100, offset: append ? memberNext : 0 });
@@ -96,7 +82,7 @@
   }
   async function inspectDep(d: Dependency, append = false) {
     const page = await op<{ edgeIds: string[]; nextOffset: number }>('architecture', {
-      depth: 8, levels: architectureDepth, parent: overview?.parent ?? '', dependency: d.id, limit: 100, offset: append ? edgeNext : 0
+      depth: 8, levels: architecture.depth, parent: overview?.parent ?? '', dependency: d.id, limit: 100, offset: append ? edgeNext : 0
     });
     selectedEdge = undefined; selectedDep = d; selectedGroup = undefined; focus = undefined; detail = d;
     detailTitle = 'Dependencia agregada'; edgeIds = append ? [...edgeIds, ...page.edgeIds] : page.edgeIds; edgeNext = page.nextOffset;
@@ -120,19 +106,20 @@
     });
   }
   async function investigate(intent: 'locate' | 'investigate' | 'impact', id = '') {
-    results = await op<Investigation>('investigation', { intent, focus: id, text: intent === 'locate' ? text : '', direction, depth, limit: 100, probable });
-    tab = 'investigation'; flow = undefined;
+    await investigation.search(snapshot, intent, id);
+    tab = 'investigation'; flows.flow = undefined;
   }
   async function loadEntries() {
-    const data = await op<{ entries: typeof entries; truncated: boolean }>('flow', { entries: true, limit: 100 });
-    entries = data.entries; entryTruncated = data.truncated; flow = undefined; tab = 'flows';
+    await flows.loadEntries(snapshot); tab = 'flows';
   }
   async function loadFlow(id: string) {
-    flow = await op<Flow>('flow', { entry: id, depth: Math.min(depth, 20), limit: 100 }); tab = 'flows';
+    await flows.load(snapshot, id, investigation.depth); tab = 'flows';
   }
-  async function reviewsApplied() { trail = []; await loadOverview(); }
+  async function reviewsApplied() { architecture.reset(); await loadOverview(); }
   async function startScan() {
-    scan = await request<Scan>('scans', { root: rootPath });
+    rootError = validateRoot(rootPath);
+    if (rootError) return;
+    scan = await request<Scan>('scans', { root: rootPath.trim() });
     while (!scan.finished) {
       status = 'Análisis · ' + scan.phase;
       await new Promise(resolve => setTimeout(resolve, 700));
@@ -171,7 +158,7 @@
     </label>
     <Button disabled={busy} onclick={() => run(async () => { await refresh(); status = 'Capturas actualizadas.'; })}>Actualizar</Button>
     <form onsubmit={e => { e.preventDefault(); void run(startScan); }}>
-      <label>Ruta absoluta del proyecto <input bind:value={rootPath} required placeholder="/ruta/proyecto" disabled={busy}></label>
+      <TextField id="project-root" label="Ruta absoluta del proyecto" bind:value={rootPath} error={rootError} placeholder="/ruta/proyecto" disabled={busy} required/>
       <Button type="submit" variant="primary" disabled={busy}>Analizar</Button>
     </form>
     {#if busy && scan && !scan.finished}<Button onclick={() => cancelScan().catch(fail)}>Cancelar análisis</Button>{/if}
@@ -183,8 +170,8 @@
     <div class="workspace">
       <Panel {busy}>
         {#if tab === 'architecture'}
-          <ArchitectureView {overview} {trail} {groups} {deps} {graph} depth={architectureDepth} {busy} {fail}
-            changeDepth={n => { architectureDepth = n; trail = []; void run(() => loadOverview()); }}
+          <ArchitectureView {overview} {trail} {groups} {deps} {graph} depth={architecture.depth} {busy} {fail}
+            changeDepth={n => { architecture.depth = n; architecture.reset(); void run(() => loadOverview()); }}
             back={index => { void run(() => back(index)); }}
             enter={g => { void run(() => enter(g)); }}
             inspectGroup={g => { void run(() => inspectGroup(g)); }}
@@ -194,7 +181,7 @@
         {:else if tab === 'symbols'}
           {#key snapshot}<SymbolExplorer {snapshot} initialFocus={symbolFocus} search={() => switchTab('investigation')}/>{/key}
         {:else if tab === 'investigation'}
-          <InvestigationView bind:text bind:depth bind:direction bind:probable {busy} {focus} {results}
+          <InvestigationView bind:text={investigation.text} bind:depth={investigation.depth} bind:direction={investigation.direction} bind:probable={investigation.probable} {busy} {focus} {results}
             locate={() => { void run(() => investigate('locate')); }}
             investigate={(intent, id) => { void run(() => investigate(intent, id)); }}
             inspectNode={id => { void run(() => inspectNode(id)); }}
