@@ -1,6 +1,28 @@
-# Consultas
+# API local
 
-Se conservan las rutas existentes bajo /api/v1. El servidor valida Host y Origin y protege operaciones de escritura con token.
+El servidor escucha en 127.0.0.1. La interfaz se abre en la raíz /. Las rutas de la API usan /api/v1. Las respuestas de error contienen error.
+
+## Análisis y consultas básicas
+
+| Método y ruta | Parámetros |
+| --- | --- |
+| POST /scans | JSON con root absoluto |
+| GET /scans/{id} | Estado, fase y captura al completar |
+| POST /scans/{id}/cancel | Solicitud de cancelación |
+| GET /snapshots | Capturas e incidencias de lectura |
+| GET /snapshots/{id} | Resumen y diagnósticos |
+| GET /snapshots/{id}/nodes | query, kind, offset, limit |
+| GET /snapshots/{id}/node | id del nodo |
+| GET /snapshots/{id}/edge | id de la relación |
+| GET /snapshots/{id}/neighbors | node, direction, kind, resolution, offset, limit |
+| GET /snapshots/{id}/impact | node, direction, depth, limit, kind, probable |
+| GET /snapshots/{id}/cycles | kind, probable, offset, limit |
+
+La paginación de nodos y relaciones admite límites de 1 a 500. Los ciclos admiten de 1 a 100. nextOffset vale -1 al terminar. Las direcciones son in, out y both. Los análisis se ejecutan de uno en uno y el historial en memoria conserva hasta 32 estados. La cancelación es cooperativa.
+
+Las operaciones POST requieren Origin de la sesión y el token de la página en X-CodeAtlas-Token. El servidor valida Host y Origin y no habilita CORS. Consulta [seguridad](../08-verificacion/seguridad.md) y [comparación y exportación](../06-intercambio/comparacion-y-exportacion.md).
+
+## Arquitectura e investigación
 
 - GET /api/v1/snapshots/{id}/architecture?depth=2 — overview. parent selecciona un grupo, group devuelve miembros y dependency devuelve aristas contribuyentes. offset, dependencyOffset y limit controlan páginas.
 - GET /api/v1/snapshots/{id}/architecture?export=json — proyección completa architecture-v1.

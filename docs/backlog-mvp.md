@@ -52,7 +52,7 @@ Estado: implementada y verificada localmente. Consulta [grafo y snapshots](03-gr
 
 ## CA-05 · API local y explorador web
 
-Estado: implementada y verificada localmente. Consulta [API y explorador](05-interfaz/api-y-explorador.md).
+Estado: implementada y verificada localmente. Consulta [API](05-interfaz/api.md) y [frontend](05-interfaz/frontend.md).
 
 - Servir recursos embebidos en loopback con validación de host, origen y token de sesión.
 - Implementar progreso y cancelación, búsqueda, filtros, expansión, inspector de evidencias y navegación de ciclos e impacto.
