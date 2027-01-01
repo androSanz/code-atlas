@@ -185,6 +185,12 @@ try {
   await waitFor('Array.from(document.querySelectorAll(".items button")).some(b=>b.textContent.includes(' + JSON.stringify(term) + '))');
   await click(term);
   await waitFor('document.body.innerText.includes("Investigar símbolo")');
+  await click('Explorar símbolo');
+  await waitFor('document.querySelector(".symbol-card-selected")');
+  await script('const s=document.querySelector(".workspace select"); s.value="3"; s.dispatchEvent(new Event("change",{bubbles:true})); return true');
+  await waitFor('document.querySelector(".symbol-map")?.getAttribute("aria-busy") === "false"');
+  await click('Investigación e impacto');
+
   await click('Impacto');
   await waitFor('document.body.innerText.includes("Impacto potencial") || document.body.innerText.includes("Elemento seleccionado")');
   await click('Flujo candidato');

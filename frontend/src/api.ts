@@ -1,5 +1,7 @@
-export type NodeFact = { id: string; kind: string; name: string; qualifiedName: string; path?: string; range?: unknown };
-export type EdgeFact = { id: string; source: string; target?: string; kind: string; resolution: string; confidence: string; evidence: unknown[] };
+export type NodeFact = { id: string; kind: string; name: string; qualifiedName: string; path?: string; range?: { startLine: number; endLine: number; startColumn: number; endColumn: number; startByte: number; endByte: number } };
+export type EdgeFact = { id: string; source: string; target?: string; kind: string; resolution: string; confidence: string; reference?: string; evidence: Evidence[] };
+export type Evidence = { path: string; range: NonNullable<NodeFact['range']>; detector: string; ruleVersion: string; basis: string; reason: string };
+export type Exploration = { focus: string; nodes: { node: NodeFact; depth: number; side: 'focus' | 'incoming' | 'outgoing' }[]; edges: EdgeFact[]; truncated: boolean };
 export type Group = { id: string; parent?: string; parents?: string[]; name: string; path: string; origin: string; directMembers: number; children: number };
 export type Dependency = { id: string; source: string; target: string; external?: boolean; counts: Record<string, number> };
 export type Overview = { parent: string; groups: Group[]; dependencies: Dependency[]; cycles: string[][]; complete: boolean; truncated: boolean; nextGroupOffset: number; nextDependencyOffset: number; unresolved: string[]; diagnostics: string[] };

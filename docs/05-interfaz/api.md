@@ -14,6 +14,7 @@ El servidor escucha en 127.0.0.1. La interfaz se abre en la raíz /. Las rutas d
 | GET /snapshots/{id}/nodes | query, kind, offset, limit |
 | GET /snapshots/{id}/node | id del nodo |
 | GET /snapshots/{id}/edge | id de la relación |
+| GET /snapshots/{id}/explore | node, depth de 1 a 8 |
 | GET /snapshots/{id}/neighbors | node, direction, kind, resolution, offset, limit |
 | GET /snapshots/{id}/impact | node, direction, depth, limit, kind, probable |
 | GET /snapshots/{id}/cycles | kind, probable, offset, limit |
@@ -54,3 +55,7 @@ La revisión permanece en memoria hasta reiniciar el servidor. Exportarla para c
     codeatlas architecture --annotations /ruta/revision.json ID
     codeatlas investigate --annotations /ruta/revision.json --intent impact --focus ID_NODO ID
     codeatlas annotations --reconcile --input /ruta/anterior.json --output /ruta/nueva.json ID
+
+## Exploración de símbolos
+
+La respuesta sigue [exploration-v1](../../schemas/exploration-v1.schema.json). Incluye el nodo central, nodos por distancia y dirección inicial, relaciones originales y sus evidencias. La búsqueda sigue contención hacia miembros y las demás relaciones en ambas direcciones. Las referencias sin destino se conservan cuando se observan dentro del alcance. La API limita la respuesta a 200 nodos y 1.000 relaciones e indica truncamiento.

@@ -52,3 +52,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f2f5f8; paddi
 .empty-state p { margin: .25rem 0 0; }
 .skip-link { position: absolute; z-index: 10; top: .5rem; left: .5rem; transform: translateY(-200%); padding: .65rem 1rem; background: #fff; color: #18283d; border: 2px solid #174b83; border-radius: .35rem; }
 .skip-link:focus { transform: translateY(0); }
+.symbol-map { overflow: auto; max-height: 70vh; padding: .5rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: .4rem; }
+.symbol-level { border-bottom: 1px solid #dbe3ed; padding: .5rem 0; }
+.symbol-cards { display: flex; flex-wrap: wrap; gap: .75rem; }
+.symbol-item { width: min(100%, 250px); }
+.symbol-card { border: 1px solid #9aabc0; border-top: 4px solid #3768a5; border-radius: .4rem; padding: .75rem; background: white; overflow-wrap: anywhere; }
+.symbol-card-selected { border-color: #174b83; background: #e6effa; }
+.symbol-card p { margin: .3rem 0; }
+.symbol-kind, .symbol-current { font-size: .8rem; font-weight: 700; color: #234567; }
+.symbol-title { padding: 0; border: 0; background: transparent; font-weight: 700; text-decoration: underline; }
+.symbol-location { font-size: .8rem; color: #435770; }
+.fold { border: 1px solid #cbd5e1; border-radius: .35rem; padding: .5rem .7rem; margin: .4rem 0; }
+summary { cursor: pointer; font-weight: 600; }
+.evidence-item { border-left: 3px solid #9aabc0; margin: .6rem 0; padding: .4rem .7rem; overflow-wrap: anywhere; }
+.evidence-item p { margin: .25rem 0; }

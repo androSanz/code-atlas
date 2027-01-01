@@ -281,6 +281,13 @@ func (s *Server) graphQuery(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		result = e
+	case "explore":
+		depth, e := number(r, "depth", 2)
+		if e != nil {
+			err = e
+			break
+		}
+		result, err = idx.Explore(q.Get("node"), depth, 200, 1000)
 	case "neighbors":
 		offset, e := number(r, "offset", 0)
 		if e != nil {

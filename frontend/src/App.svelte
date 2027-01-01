@@ -3,6 +3,8 @@
   import ArchitectureView from './views/ArchitectureView.svelte';
   import InvestigationView from './views/InvestigationView.svelte';
   import FlowsView from './views/FlowsView.svelte';
+  import SymbolExplorer from './views/SymbolExplorer.svelte';
+  import EvidenceView from './ui/EvidenceView.svelte';
   import EmptyState from './ui/EmptyState.svelte';
   import Annotations from './Annotations.svelte';
   import Exchange from './Exchange.svelte';
@@ -14,9 +16,10 @@
   import type { GraphData, Selection } from './graph/types';
   import { projectGroups } from './graph/project';
   let snapshots = $state<Snapshot[]>([]), snapshot = $state(''), busy = $state(false), error = $state(''), status = $state(''), rootPath = $state('');
-  let tab = $state<'architecture' | 'investigation' | 'flows' | 'annotations' | 'exchange'>('architecture');
+  let tab = $state<'architecture' | 'symbols' | 'investigation' | 'flows' | 'annotations' | 'exchange'>('architecture');
   const views = [
     { id: 'architecture', label: 'Arquitectura' },
+    { id: 'symbols', label: 'Mapa de símbolos' },
     { id: 'investigation', label: 'Investigación e impacto' },
     { id: 'flows', label: 'Flujos candidatos' },
     { id: 'exchange', label: 'Comparar y exportar' },
@@ -26,7 +29,7 @@
   let members = $state<Membership[]>([]), memberNext = $state(-1), edgeIds = $state<string[]>([]), edgeNext = $state(-1);
   let selectedGroup = $state<Group>(), selectedDep = $state<Dependency>();
   let detail = $state<unknown>(null), detailTitle = $state('Detalle'), focus = $state<NodeFact>();
-  let architectureDepth = $state(2);
+  let architectureDepth = $state(2), symbolFocus = $state(''), selectedEdge = $state<EdgeFact>();
   let text = $state(''), depth = $state(2), direction = $state('in'), probable = $state(false);
   let results = $state<Investigation>(), entries = $state<{ node: NodeFact; reason: string }[]>([]), entryTruncated = $state(false), flow = $state<Flow>();
   let graph = $state<GraphData>({ nodes: [], edges: [] });
@@ -40,12 +43,12 @@
   const op = <T,>(name: string, params: Record<string, string | number | boolean> = {}) => operation<T>(snapshot, name, params);
   function resetDetail() {
     selectedGroup = undefined; selectedDep = undefined; members = []; edgeIds = [];
-    memberNext = edgeNext = -1; detail = null; focus = undefined; detailTitle = 'Detalle';
+    memberNext = edgeNext = -1; detail = null; focus = undefined; selectedEdge = undefined; detailTitle = 'Detalle';
   }
   function makeGraph() { graph = projectGroups(groups, deps); }
   async function loadOverview(parent = '', append = false) {
     const page = await op<Overview>('architecture', {
-      depth: architectureDepth, levels: architectureDepth, parent, limit: 100,
+      depth: 8, levels: architectureDepth, parent, limit: 100,
       offset: append ? (overview!.nextGroupOffset < 0 ? 2147483647 : overview!.nextGroupOffset) : 0,
       dependencyOffset: append ? (overview!.nextDependencyOffset < 0 ? 2147483647 : overview!.nextDependencyOffset) : 0
     });
@@ -58,13 +61,13 @@
     const data = await request<{ snapshots: Snapshot[]; issues: unknown[] }>('snapshots');
     snapshots = data.snapshots ?? [];
     snapshot = snapshots.find(s => s.id === (preferred || snapshot))?.id ?? snapshots[0]?.id ?? '';
-    trail = []; overview = undefined; groups = []; deps = []; results = undefined; flow = undefined; entries = [];
+    symbolFocus = ''; trail = []; overview = undefined; groups = []; deps = []; results = undefined; flow = undefined; entries = [];
     resetDetail(); makeGraph();
     if (snapshot) await loadOverview();
     if (data.issues?.length) status = data.issues.length + ' capturas no se pudieron leer.';
   }
   async function changeSnapshot() {
-    trail = []; results = undefined; flow = undefined; entries = []; resetDetail();
+    symbolFocus = ''; trail = []; results = undefined; flow = undefined; entries = []; resetDetail();
     if (snapshot) await loadOverview();
   }
   async function enter(g: Group) {
@@ -86,29 +89,29 @@
     await loadOverview(next.at(-1)?.id ?? ''); trail = next;
   }
   async function inspectGroup(g: Group, append = false) {
-    const page = await op<{ memberships: Membership[]; nextOffset: number }>('architecture', { depth: architectureDepth, group: g.id, limit: 100, offset: append ? memberNext : 0 });
-    selectedGroup = g; selectedDep = undefined; focus = undefined; detail = null;
+    const page = await op<{ memberships: Membership[]; nextOffset: number }>('architecture', { depth: 8, group: g.id, limit: 100, offset: append ? memberNext : 0 });
+    selectedEdge = undefined; selectedGroup = g; selectedDep = undefined; focus = undefined; detail = null;
     detailTitle = 'Grupo · ' + g.path;
     members = append ? [...members, ...page.memberships] : page.memberships; memberNext = page.nextOffset;
   }
   async function inspectDep(d: Dependency, append = false) {
     const page = await op<{ edgeIds: string[]; nextOffset: number }>('architecture', {
-      depth: architectureDepth, parent: overview?.parent ?? '', dependency: d.id, limit: 100, offset: append ? edgeNext : 0
+      depth: 8, levels: architectureDepth, parent: overview?.parent ?? '', dependency: d.id, limit: 100, offset: append ? edgeNext : 0
     });
-    selectedDep = d; selectedGroup = undefined; focus = undefined; detail = d;
+    selectedEdge = undefined; selectedDep = d; selectedGroup = undefined; focus = undefined; detail = d;
     detailTitle = 'Dependencia agregada'; edgeIds = append ? [...edgeIds, ...page.edgeIds] : page.edgeIds; edgeNext = page.nextOffset;
   }
   async function inspectNode(id: string) {
     const n = await op<NodeFact>('node', { id });
-    focus = n; selectedGroup = undefined; selectedDep = undefined; detailTitle = n.kind + ' · ' + n.name; detail = n;
+    selectedEdge = undefined; focus = n; selectedGroup = undefined; selectedDep = undefined; detailTitle = n.kind + ' · ' + n.name; detail = n;
   }
   async function inspectEdge(id: string) {
     const e = await op<EdgeFact>('edge', { id });
-    focus = undefined; selectedGroup = undefined; selectedDep = undefined; detailTitle = e.kind + ' · relación'; detail = e;
+    selectedEdge = e; focus = undefined; selectedGroup = undefined; selectedDep = undefined; detailTitle = e.kind + ' · relación'; detail = e;
   }
   function selectGraph(s: Selection) {
     void run(async () => {
-      if (s.kind === 'node') { const g = groups.find(x => x.id === s.id); if (g) await inspectGroup(g); }
+      if (s.kind === 'node') { const g = groups.find(x => x.id === s.id); if (g) { await enter(g); await inspectGroup(g); } }
       else {
         const link = graph.edges.find(e => e.id === s.id && e.kind === 'hierarchy');
         if (link) { const g = groups.find(x => x.id === link.target); if (g) await inspectGroup(g); return; }
@@ -147,6 +150,7 @@
   }
   function switchTab(next: typeof tab) {
     tab = next;
+    if (next === 'symbols' && focus) symbolFocus = focus.id;
     if (next === 'flows' && snapshot && !entries.length) void run(loadEntries);
   }
   onMount(() => { void run(() => refresh()); });
@@ -187,6 +191,8 @@
             inspectDep={d => { void run(() => inspectDep(d)); }}
             more={() => { void run(() => loadOverview(trail.at(-1)?.id ?? '', true)); }}
             select={selectGraph}/>
+        {:else if tab === 'symbols'}
+          {#key snapshot}<SymbolExplorer {snapshot} initialFocus={symbolFocus} search={() => switchTab('investigation')}/>{/key}
         {:else if tab === 'investigation'}
           <InvestigationView bind:text bind:depth bind:direction bind:probable {busy} {focus} {results}
             locate={() => { void run(() => investigate('locate')); }}
@@ -215,8 +221,9 @@
           <ul class="items">{#each edgeIds as id}<li><Button disabled={busy} onclick={() => run(() => inspectEdge(id))}>Ver evidencia de relación</Button></li>{/each}</ul>
           {#if edgeNext >= 0}<Button disabled={busy} onclick={() => run(() => inspectDep(selectedDep!, true))}>Más relaciones</Button>{/if}
         {:else if detail}
-          <pre>{JSON.stringify(detail, null, 2)}</pre>
+          {#if selectedEdge}<EvidenceView edge={selectedEdge}/>{:else}<pre>{JSON.stringify(detail, null, 2)}</pre>{/if}
           {#if focus}
+            <Button disabled={busy} onclick={() => switchTab('symbols')}>Explorar símbolo</Button>
             <Button disabled={busy} onclick={() => run(() => investigate('investigate', focus!.id))}>Investigar símbolo</Button>
             <Button disabled={busy} onclick={() => run(() => investigate('impact', focus!.id))}>Impacto</Button>
             <Button disabled={busy} onclick={() => run(() => loadFlow(focus!.id))}>Flujo candidato</Button>
