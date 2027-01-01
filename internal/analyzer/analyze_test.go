@@ -306,3 +306,32 @@ func TestAmbiguousExtensionAndUnknownStar(t *testing.T) {
 		}
 	}
 }
+
+func TestLexicalCallContexts(t *testing.T) {
+	root := fixture(t, map[string]string{"a.ts": `
+function yes() {}
+function no() {}
+export function run(flag: boolean) {
+ if (flag) { yes(); } else { no(); }
+ return flag ? yes() : no();
+}
+`})
+	g := analyzeFixture(t, root)
+	counts := map[string]int{}
+	for _, e := range g.Edges {
+		if e.Kind != "CALLS" {
+			continue
+		}
+		for _, ev := range e.Evidence {
+			for _, c := range ev.Context {
+				if c.Range.EndByte <= c.Range.StartByte {
+					t.Fatal("invalid branch range")
+				}
+				counts[c.Kind]++
+			}
+		}
+	}
+	if counts["then"] != 2 || counts["else"] != 2 {
+		t.Fatalf("contexts: %+v", counts)
+	}
+}

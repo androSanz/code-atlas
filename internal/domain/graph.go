@@ -29,13 +29,19 @@ type Node struct {
 	Range         *Range `json:"range,omitempty"`
 }
 
+// SyntaxContext describes lexical control syntax around a reference.
+type SyntaxContext struct {
+	Kind  string `json:"kind"`
+	Range Range  `json:"range"`
+}
 type Evidence struct {
-	Path        string `json:"path"`
-	Range       Range  `json:"range"`
-	Detector    string `json:"detector"`
-	RuleVersion string `json:"ruleVersion"`
-	Basis       string `json:"basis"`
-	Reason      string `json:"reason"`
+	Context     []SyntaxContext `json:"context,omitempty"`
+	Path        string          `json:"path"`
+	Range       Range           `json:"range"`
+	Detector    string          `json:"detector"`
+	RuleVersion string          `json:"ruleVersion"`
+	Basis       string          `json:"basis"`
+	Reason      string          `json:"reason"`
 }
 
 type Edge struct {

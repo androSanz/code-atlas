@@ -126,6 +126,9 @@ func Analyze(ctx context.Context, rootPath string, inv scanner.Inventory) (domai
 		}
 		for _, ref := range m.refs {
 			edge := r.resolve(m, ref)
+			if len(ref.context) > 0 {
+				edge.Evidence[0].Context = append([]domain.SyntaxContext{}, ref.context...)
+			}
 			targetModule := r.moduleForClass(edge.Target)
 			if badSyntax || (targetModule != nil && len(targetModule.diagnostics) > 0) {
 				edge = downgrade(edge)

@@ -48,6 +48,9 @@ func cloneNode(n domain.Node) domain.Node {
 
 func cloneEdge(e domain.Edge) domain.Edge {
 	e.Evidence = append([]domain.Evidence(nil), e.Evidence...)
+	for i := range e.Evidence {
+		e.Evidence[i].Context = append([]domain.SyntaxContext(nil), e.Evidence[i].Context...)
+	}
 	return e
 }
 
@@ -111,6 +114,11 @@ func New(g domain.Graph) (*Index, error) {
 			if !validPath(ev.Path) || !validRange(ev.Range) || ev.Detector == "" || ev.RuleVersion == "" ||
 				(ev.Basis != "syntax" && ev.Basis != "inference") || ev.Reason == "" {
 				return nil, fmt.Errorf("invalid evidence for edge %q", e.ID)
+			}
+			for _, control := range ev.Context {
+				if control.Kind == "" || !validRange(control.Range) || control.Range.StartByte > ev.Range.StartByte || control.Range.EndByte < ev.Range.EndByte {
+					return nil, fmt.Errorf("invalid syntax context for edge %q", e.ID)
+				}
 			}
 		}
 		idx.edges[e.ID] = cloneEdge(e)
