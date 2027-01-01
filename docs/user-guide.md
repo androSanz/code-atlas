@@ -1,0 +1,11 @@
+# Guía de usuario
+
+Iniciar el servidor local con go run ./cmd/codeatlas serve y abrir la URL indicada. El enlace Explorador clásico abre la interfaz anterior. Desde ella se accede al explorador moderno.
+
+En el explorador moderno se puede analizar una ruta absoluta o seleccionar una captura. Elegir la profundidad estructural y entrar en un grupo para explorar sus miembros. Seleccionar una dependencia permite consultar las relaciones originales y sus evidencias.
+
+Investigación e impacto permite localizar un símbolo por nombre o ruta y consultar sus dependencias potenciales. Ajustar profundidad, dirección y la inclusión de relaciones probables. Flujos candidatos presenta llamadas estáticas y huecos disponibles. Los resultados pueden estar truncados.
+
+Para crear una revisión, seleccionar primero un símbolo, abrir Revisiones y crear un grupo. Añadir el símbolo, indicar el motivo y elegir el estado de revisión. Aplicar el borrador y exportar el JSON para conservarlo. Importar un documento anterior permite proponer una reconciliación. Las revisiones aplicadas duran la sesión del servidor.
+
+La CLI ofrece architecture, investigate, flow y annotations. La guía de API contiene ejemplos. Las consultas locales no requieren cuentas.
