@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Button from './ui/Button.svelte';
+  import Notice from './ui/Notice.svelte';
   import { onMount } from 'svelte';
   import { operation, request, type NodeFact } from './api';
   type Group = { id: string; name: string; parents: string[]; nodeIds: string[]; origin: string; review: string; reason: string };
@@ -29,7 +31,10 @@
   }
   function addFocus() {
     const group = draft?.groups.find(g => g.id === selected);
-    if (group && focus && !group.nodeIds.includes(focus.id)) update(group.id, { nodeIds: [...group.nodeIds, focus.id] });
+    if (group && focus) {
+      if (group.nodeIds.includes(focus.id)) { message = 'El símbolo ya pertenece al grupo.'; return; }
+      update(group.id, { nodeIds: [...group.nodeIds, focus.id] }); message = 'Símbolo añadido al borrador.';
+    }
   }
   async function importFile(event: Event) {
     const input = event.currentTarget as HTMLInputElement;
@@ -66,19 +71,19 @@
 </script>
 <h2>Revisiones humanas</h2>
 <p class="note">Solo los grupos aceptados aparecen en la proyección. Los cambios se conservan durante la sesión. Exporta el documento para guardarlos.</p>
-{#if error}<p class="error" role="alert">{error}</p>{/if}
-<p role="status">{message}</p>
+<Notice tone="error" message={error}/>
+<Notice tone="success" message={message}/>
 {#if draft}
   <div class="controls">
     <label>Importar JSON <input type="file" accept=".json,application/json" disabled={busy} onchange={importFile}></label>
     <a href={'/api/v1/snapshots/' + encodeURIComponent(snapshot) + '/annotations?export=json'}>Exportar revisión aplicada</a>
-    <button disabled={busy} onclick={() => guarded(reset)}>Restablecer sesión</button>
-    <button disabled={busy} onclick={() => guarded(reconcile)}>Proponer reconciliación</button>
+    <Button disabled={busy} onclick={() => guarded(reset)}>Restablecer sesión</Button>
+    <Button disabled={busy} onclick={() => guarded(reconcile)}>Proponer reconciliación</Button>
   </div>
   <form onsubmit={e => { e.preventDefault(); add(); }}>
     <label>Nombre del grupo <input bind:value={name} required></label>
     <label>Motivo <input bind:value={reason} required></label>
-    <button disabled={busy}>Crear grupo</button>
+    <Button type="submit" variant="primary" disabled={busy}>Crear grupo</Button>
   </form>
   {#each draft.groups as group (group.id)}
     <fieldset>
@@ -96,10 +101,10 @@
         </select>
       </label>
       <p>{group.nodeIds.length} miembros</p>
-      <ul>{#each group.nodeIds as id}<li><code>{id}</code> <button onclick={() => update(group.id, { nodeIds: group.nodeIds.filter(n => n !== id) })}>Quitar</button></li>{/each}</ul>
-      <button onclick={() => { if (focus) { selected = group.id; addFocus(); } }} disabled={!focus}>Añadir símbolo seleccionado</button>
-      <button onclick={() => { if (draft) draft = { ...draft, groups: draft.groups.filter(g => g.id !== group.id).map(g => ({ ...g, parents: g.parents.filter(p => p !== group.id) })) }; }}>Eliminar grupo</button>
+      <ul>{#each group.nodeIds as id}<li><code>{id}</code> <Button onclick={() => update(group.id, { nodeIds: group.nodeIds.filter(n => n !== id) })}>Quitar</Button></li>{/each}</ul>
+      <Button onclick={() => { if (focus) { selected = group.id; addFocus(); } }} disabled={!focus}>Añadir símbolo seleccionado</Button>
+      <Button variant="danger" onclick={() => { if (draft) { draft = { ...draft, groups: draft.groups.filter(g => g.id !== group.id).map(g => ({ ...g, parents: g.parents.filter(p => p !== group.id) })) }; message = 'Grupo eliminado del borrador.'; } }}>Eliminar grupo</Button>
     </fieldset>
   {/each}
-  <button disabled={busy} onclick={() => guarded(apply)}>Validar y aplicar borrador</button>
+  <Button disabled={busy} onclick={() => guarded(apply)}>Validar y aplicar borrador</Button>
 {/if}
