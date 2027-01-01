@@ -1,13 +1,27 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import GraphView from './GraphView.svelte';
+  import ArchitectureView from './views/ArchitectureView.svelte';
+  import InvestigationView from './views/InvestigationView.svelte';
+  import FlowsView from './views/FlowsView.svelte';
+  import EmptyState from './ui/EmptyState.svelte';
   import Annotations from './Annotations.svelte';
   import Exchange from './Exchange.svelte';
+  import Button from './ui/Button.svelte';
+  import Panel from './ui/Panel.svelte';
+  import Notice from './ui/Notice.svelte';
+  import ViewNav from './ui/ViewNav.svelte';
   import { request, operation, type Snapshot, type Overview, type Group, type Dependency, type NodeFact, type EdgeFact, type Membership, type Investigation, type Flow, type Scan } from './api';
   import type { GraphData, Selection } from './graph/types';
   import { projectGroups } from './graph/project';
   let snapshots = $state<Snapshot[]>([]), snapshot = $state(''), busy = $state(false), error = $state(''), status = $state(''), rootPath = $state('');
   let tab = $state<'architecture' | 'investigation' | 'flows' | 'annotations' | 'exchange'>('architecture');
+  const views = [
+    { id: 'architecture', label: 'Arquitectura' },
+    { id: 'investigation', label: 'Investigación e impacto' },
+    { id: 'flows', label: 'Flujos candidatos' },
+    { id: 'exchange', label: 'Comparar y exportar' },
+    { id: 'annotations', label: 'Revisiones' }
+  ] as const;
   let overview = $state<Overview>(), trail = $state<Group[]>([]), groups = $state<Group[]>([]), deps = $state<Dependency[]>([]);
   let members = $state<Membership[]>([]), memberNext = $state(-1), edgeIds = $state<string[]>([]), edgeNext = $state(-1);
   let selectedGroup = $state<Group>(), selectedDep = $state<Dependency>();
@@ -16,12 +30,11 @@
   let text = $state(''), depth = $state(2), direction = $state('in'), probable = $state(false);
   let results = $state<Investigation>(), entries = $state<{ node: NodeFact; reason: string }[]>([]), entryTruncated = $state(false), flow = $state<Flow>();
   let graph = $state<GraphData>({ nodes: [], edges: [] });
-  let graphView = $state<{ fit: () => void }>();
   let scan = $state<Scan>();
   const fail = (e: unknown) => { error = e instanceof Error ? e.message : String(e); };
   async function run(action: () => Promise<void>) {
     if (busy) return;
-    busy = true; error = '';
+    busy = true; error = ''; status = '';
     try { await action(); } catch (e) { fail(e); } finally { busy = false; }
   }
   const op = <T,>(name: string, params: Record<string, string | number | boolean> = {}) => operation<T>(snapshot, name, params);
@@ -113,7 +126,10 @@
     await refresh(scan.snapshotId ?? '');
   }
   async function cancelScan() {
-    if (scan && !scan.finished) await request<Scan>('scans/' + encodeURIComponent(scan.id) + '/cancel', {});
+    if (scan && !scan.finished) {
+      await request<Scan>('scans/' + encodeURIComponent(scan.id) + '/cancel', {});
+      status = 'Cancelación solicitada.';
+    }
   }
   function switchTab(next: typeof tab) {
     tab = next;
@@ -122,11 +138,12 @@
   onMount(() => { void run(() => refresh()); });
 </script>
 
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 <header>
   <div><p class="eyebrow">CODEATLAS · LOCAL</p><h1>Explorador de arquitectura</h1></div>
-  <nav><a href="/modern/licenses.txt">Licencias</a></nav>
+  <nav aria-label="Información"><a href="/modern/licenses.txt">Licencias</a></nav>
 </header>
-<main>
+<main id="contenido" tabindex="-1">
   <section class="toolbar" aria-label="Capturas">
     <label>Captura
       <select value={snapshot} disabled={busy} onchange={e => { snapshot = e.currentTarget.value; void run(changeSnapshot); }}>
@@ -134,140 +151,64 @@
         {#each snapshots as s}<option value={s.id}>{s.rootPath} · {new Date(s.createdAt).toLocaleString()}{s.complete ? '' : ' · parcial'}</option>{/each}
       </select>
     </label>
-    <button disabled={busy} onclick={() => run(() => refresh())}>Actualizar</button>
+    <Button disabled={busy} onclick={() => run(async () => { await refresh(); status = 'Capturas actualizadas.'; })}>Actualizar</Button>
     <form onsubmit={e => { e.preventDefault(); void run(startScan); }}>
       <label>Ruta absoluta del proyecto <input bind:value={rootPath} required placeholder="/ruta/proyecto" disabled={busy}></label>
-      <button disabled={busy}>Analizar</button>
+      <Button type="submit" variant="primary" disabled={busy}>Analizar</Button>
     </form>
-    {#if busy && scan && !scan.finished}<button onclick={() => cancelScan().catch(fail)}>Cancelar análisis</button>{/if}
+    {#if busy && scan && !scan.finished}<Button onclick={() => cancelScan().catch(fail)}>Cancelar análisis</Button>{/if}
   </section>
-  {#if error}<p class="error" role="alert">{error}</p>{/if}
-  <p class="status" role="status" aria-live="polite">{busy ? 'Cargando… ' : ''}{status}</p>
+  <Notice tone="error" message={error}/>
+  <Notice message={busy ? 'Cargando… ' + status : status}/>
   {#if snapshot}
-    <nav class="tabs" aria-label="Vistas">
-      <button class={tab === 'architecture' ? 'active' : ''} aria-current={tab === 'architecture' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('architecture')}>Arquitectura</button>
-      <button class={tab === 'investigation' ? 'active' : ''} aria-current={tab === 'investigation' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('investigation')}>Investigación e impacto</button>
-      <button class={tab === 'flows' ? 'active' : ''} aria-current={tab === 'flows' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('flows')}>Flujos candidatos</button>
-      <button class={tab === 'exchange' ? 'active' : ''} aria-current={tab === 'exchange' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('exchange')}>Comparar y exportar</button>
-      <button class={tab === 'annotations' ? 'active' : ''} aria-current={tab === 'annotations' ? 'page' : undefined} disabled={busy} onclick={() => switchTab('annotations')}>Revisiones</button>
-    </nav>
+    <ViewNav items={[...views]} active={tab} select={switchTab} disabled={busy}/>
     <div class="workspace">
-      <section class="panel">
+      <Panel {busy}>
         {#if tab === 'architecture'}
-          <h2>Arquitectura</h2>
-          <label>Profundidad estructural
-            <select value={architectureDepth} disabled={busy} onchange={e => {
-              architectureDepth = Number(e.currentTarget.value); trail = []; void run(() => loadOverview());
-            }}>
-              {#each [1,2,3,4,5,6,7,8] as n}<option value={n}>{n}</option>{/each}
-            </select>
-          </label>
-          <nav class="crumbs" aria-label="Ruta de grupos">
-            <button disabled={busy} onclick={() => run(() => back(0))}>Raíz</button>
-            {#each trail as g, i}<span>/</span><button disabled={busy} onclick={() => run(() => back(i + 1))}>{g.name}</button>{/each}
-          </nav>
-          {#if overview}
-            <p class="note">{overview.complete ? 'Proyección estructural' : 'Captura parcial'} · {overview.cycles.length} ciclos · {overview.unresolved.length} referencias sin resolver{overview.truncated ? ' · proyección truncada' : ''}</p>
-            <div class="graph-area">
-              {#if graph.nodes.length}
-                <GraphView bind:this={graphView} data={graph} select={selectGraph} {fail}/>
-                <button onclick={() => graphView?.fit()}>Ajustar grafo</button>
-              {:else}<p>No hay grupos en esta vista.</p>{/if}
-            </div>
-            <h3>Grupos</h3>
-            <ul class="items">
-              {#each groups as g}
-                <li><button disabled={busy} onclick={() => run(() => inspectGroup(g))}>{g.path || g.name} · {g.directMembers} miembros</button>
-                  {#if g.children && g.id !== overview.parent}<button disabled={busy} onclick={() => run(() => enter(g))}>Entrar</button>{/if}</li>
-              {/each}
-            </ul>
-            <h3>Dependencias agregadas</h3>
-            <ul class="items">
-              {#each deps as d}
-                <li><button disabled={busy} onclick={() => run(() => inspectDep(d))}>{groups.find(g => g.id === d.source)?.name ?? d.source} → {groups.find(g => g.id === d.target)?.name ?? d.target} · {Object.values(d.counts).reduce((a,b) => a+b, 0)}</button></li>
-              {/each}
-            </ul>
-            {#if overview.nextGroupOffset >= 0 || overview.nextDependencyOffset >= 0}
-              <button disabled={busy} onclick={() => run(() => loadOverview(trail.at(-1)?.id ?? '', true))}>Cargar más grupos y dependencias</button>
-            {/if}
-          {/if}
+          <ArchitectureView {overview} {trail} {groups} {deps} {graph} depth={architectureDepth} {busy} {fail}
+            changeDepth={n => { architectureDepth = n; trail = []; void run(() => loadOverview()); }}
+            back={index => { void run(() => back(index)); }}
+            enter={g => { void run(() => enter(g)); }}
+            inspectGroup={g => { void run(() => inspectGroup(g)); }}
+            inspectDep={d => { void run(() => inspectDep(d)); }}
+            more={() => { void run(() => loadOverview(trail.at(-1)?.id ?? '', true)); }}
+            select={selectGraph}/>
         {:else if tab === 'investigation'}
-          <h2>Investigación e impacto</h2>
-          <p class="note">Las rutas expresan dependencias estáticas potenciales. Las referencias dinámicas pueden faltar.</p>
-          <form onsubmit={e => { e.preventDefault(); void run(() => investigate('locate')); }}>
-            <label>Nombre o ruta <input bind:value={text} required></label>
-            <button disabled={busy}>Localizar</button>
-          </form>
-          <div class="controls">
-            <label>Profundidad <input type="number" min="0" max="20" bind:value={depth}></label>
-            <label>Dirección <select bind:value={direction}><option value="in">Entrante</option><option value="out">Saliente</option><option value="both">Ambas</option></select></label>
-            <label><input type="checkbox" bind:checked={probable}> Incluir probables</label>
-          </div>
-          {#if focus}
-            <p>Foco: {focus.name}</p>
-            <button disabled={busy} onclick={() => run(() => investigate('investigate', focus!.id))}>Investigar</button>
-            <button disabled={busy} onclick={() => run(() => investigate('impact', focus!.id))}>Calcular impacto</button>
-          {/if}
-          {#if results}
-            <p class="note">{results.warning}{results.truncated ? ' · resultados truncados' : ''}{!results.complete ? ' · captura parcial' : ''}</p>
-            <ul class="items">
-              {#each results.results as r}
-                <li><button disabled={busy} onclick={() => run(() => inspectNode(r.node.id))}>{r.node.name} · {r.node.path ?? ''}</button>
-                  <small>{r.reason} · {r.confidence} · profundidad {r.depth}</small>
-                  {#each r.path ?? [] as id}<button disabled={busy} onclick={() => run(() => inspectEdge(id))}>Ver relación</button>{/each}</li>
-              {/each}
-            </ul>
-          {/if}
+          <InvestigationView bind:text bind:depth bind:direction bind:probable {busy} {focus} {results}
+            locate={() => { void run(() => investigate('locate')); }}
+            investigate={(intent, id) => { void run(() => investigate(intent, id)); }}
+            inspectNode={id => { void run(() => inspectNode(id)); }}
+            inspectEdge={id => { void run(() => inspectEdge(id)); }}/>
         {:else if tab === 'exchange'}
           <Exchange {snapshots} {snapshot}/>
         {:else if tab === 'annotations'}
           {#key snapshot}<Annotations {snapshot} {focus} applied={reviewsApplied}/>{/key}
         {:else}
-          <h2>Flujos candidatos</h2>
-          <p class="note">Las llamadas son relaciones estáticas posibles. Su orden no representa ejecución.</p>
-          <button disabled={busy} onclick={() => run(loadEntries)}>Buscar entradas</button>
-          {#if entryTruncated}<p>Lista de entradas truncada.</p>{/if}
-          <ul class="items">
-            {#each entries as e}<li><button disabled={busy} onclick={() => run(() => loadFlow(e.node.id))}>{e.node.name} · {e.node.path ?? ''}</button><small>{e.reason}</small></li>{/each}
-          </ul>
-          {#if flow}
-            <h3>Candidato seleccionado</h3><p>{flow.warning}{flow.truncated ? ' · truncado' : ''}</p>
-            {#if flow.branches?.length}
-              <h3>Contextos y ramas léxicas</h3>
-              <ul>{#each flow.branches as branch}<li>{branch.context.kind} · {branch.path}:{branch.context.range.startLine}
-                {#each branch.edgeIds as id}<button disabled={busy} onclick={() => run(() => inspectEdge(id))}>Ver relación</button>{/each}
-              </li>{/each}</ul>
-            {/if}
-            {#if flow.operations?.length}
-              <h3>Operaciones candidatas</h3>
-              <ul>{#each flow.operations as operation}<li>{operation.kind} · {operation.reason}
-                <button disabled={busy} onclick={() => run(() => inspectEdge(operation.edgeId))}>Ver evidencia</button></li>{/each}</ul>
-            {/if}
-            <ul class="items">
-              {#each flow.nodes as n}<li><button disabled={busy} onclick={() => run(() => inspectNode(n.id))}>{n.name} · {n.path ?? ''}</button></li>{/each}
-              {#each [...flow.edges, ...flow.unresolved] as e}<li><button disabled={busy} onclick={() => run(() => inspectEdge(e.id))}>{e.kind} · {e.resolution} · {e.confidence}</button></li>{/each}
-            </ul>
-          {/if}
+          <FlowsView {busy} {entries} {entryTruncated} {flow}
+            loadEntries={() => { void run(loadEntries); }}
+            loadFlow={id => { void run(() => loadFlow(id)); }}
+            inspectNode={id => { void run(() => inspectNode(id)); }}
+            inspectEdge={id => { void run(() => inspectEdge(id)); }}/>
         {/if}
-      </section>
-      <aside class="panel" aria-label="Detalle y evidencia">
-        <h2>{detailTitle}</h2>
+      </Panel>
+      <Panel as="aside" label="Detalle y evidencia">
+        <h2 aria-live="polite" aria-atomic="true">{detailTitle}</h2>
         {#if selectedGroup}
-          <button disabled={busy} onclick={() => run(() => investigate('impact', selectedGroup!.id))}>Impacto del grupo</button>
-          <ul class="items">{#each members as m}<li><button disabled={busy} onclick={() => run(() => inspectNode(m.nodeId))}>{m.path || m.nodeId}</button></li>{/each}</ul>
-          {#if memberNext >= 0}<button disabled={busy} onclick={() => run(() => inspectGroup(selectedGroup!, true))}>Más miembros</button>{/if}
+          <Button disabled={busy} onclick={() => run(() => investigate('impact', selectedGroup!.id))}>Impacto del grupo</Button>
+          <ul class="items">{#each members as m}<li><Button disabled={busy} onclick={() => run(() => inspectNode(m.nodeId))}>{m.path || m.nodeId}</Button></li>{/each}</ul>
+          {#if memberNext >= 0}<Button disabled={busy} onclick={() => run(() => inspectGroup(selectedGroup!, true))}>Más miembros</Button>{/if}
         {:else if selectedDep}
-          <ul class="items">{#each edgeIds as id}<li><button disabled={busy} onclick={() => run(() => inspectEdge(id))}>Ver evidencia de relación</button></li>{/each}</ul>
-          {#if edgeNext >= 0}<button disabled={busy} onclick={() => run(() => inspectDep(selectedDep!, true))}>Más relaciones</button>{/if}
+          <ul class="items">{#each edgeIds as id}<li><Button disabled={busy} onclick={() => run(() => inspectEdge(id))}>Ver evidencia de relación</Button></li>{/each}</ul>
+          {#if edgeNext >= 0}<Button disabled={busy} onclick={() => run(() => inspectDep(selectedDep!, true))}>Más relaciones</Button>{/if}
         {:else if detail}
           <pre>{JSON.stringify(detail, null, 2)}</pre>
           {#if focus}
-            <button disabled={busy} onclick={() => run(() => investigate('investigate', focus!.id))}>Investigar símbolo</button>
-            <button disabled={busy} onclick={() => run(() => investigate('impact', focus!.id))}>Impacto</button>
-            <button disabled={busy} onclick={() => run(() => loadFlow(focus!.id))}>Flujo candidato</button>
+            <Button disabled={busy} onclick={() => run(() => investigate('investigate', focus!.id))}>Investigar símbolo</Button>
+            <Button disabled={busy} onclick={() => run(() => investigate('impact', focus!.id))}>Impacto</Button>
+            <Button disabled={busy} onclick={() => run(() => loadFlow(focus!.id))}>Flujo candidato</Button>
           {/if}
         {:else}<p>Selecciona un grupo, una dependencia o un símbolo para consultar su procedencia.</p>{/if}
-      </aside>
+      </Panel>
     </div>
-  {:else}<p>Analiza un proyecto o selecciona una captura existente para comenzar.</p>{/if}
+  {:else}<EmptyState title="Sin captura seleccionada" description="Analiza un proyecto o selecciona una captura existente para comenzar."/>{/if}
 </main>

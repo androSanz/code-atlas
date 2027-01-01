@@ -1,5 +1,7 @@
 # Interfaz local
 
+Consultar [arquitectura y plan de evolución](arquitectura-ui.md) para los componentes compartidos y las siguientes etapas.
+
 La aplicación moderna se abre en /. /modern/ sigue disponible para enlaces existentes. Svelte 5 y TypeScript gestionan estados y navegación. Cytoscape renderiza el overview a través de frontend/src/graph. El adaptador también implementa G6 para la comparación. Vue 3 se usa en /modern/prototype.html.
 
 La aplicación ofrece profundidad estructural, navegación por grupos, paginación, evidencia de dependencias, búsqueda, impacto, flujos candidatos y edición de revisiones. Las listas y controles permiten seleccionar elementos con teclado. Los datos no se insertan como HTML.

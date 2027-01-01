@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Button from './ui/Button.svelte';
+  import Notice from './ui/Notice.svelte';
   import { request, type Snapshot } from './api';
   let { snapshots, snapshot }: { snapshots: Snapshot[]; snapshot: string } = $props();
   type Counts = { added: number; removed: number; changed: number };
@@ -35,9 +37,10 @@
     </select>
   </label>
   <label><input type="checkbox" bind:checked={allow} disabled={busy} onchange={() => { page = undefined; }}> Permitir raíces distintas</label>
-  <button disabled={busy || !before || !after}>Comparar</button>
+  <Button type="submit" variant="primary" disabled={busy || !before || !after}>Comparar</Button>
 </form>
-{#if error}<p class="error" role="alert">{error}</p>{/if}
+<Notice tone="error" message={error}/>
+<Notice message={busy ? 'Comparando capturas…' : ''}/>
 {#if page}
   <p>Nodos · {page.nodeCounts.added} altas · {page.nodeCounts.removed} bajas · {page.nodeCounts.changed} cambios</p>
   <p>Relaciones · {page.edgeCounts.added} altas · {page.edgeCounts.removed} bajas · {page.edgeCounts.changed} cambios</p>
@@ -47,13 +50,13 @@
     <ul class="items">
       {#each ['added', 'removed', 'changed'] as kind}
         {#each section.changes[kind as keyof Changes] ?? [] as item}
-          <li><button onclick={() => { detail = item; }}>{{ added: 'Alta', removed: 'Baja', changed: 'Cambio' }[kind]} · {String((item as { id?: string }).id ?? '')}</button></li>
+          <li><Button onclick={() => { detail = item; }}>{{ added: 'Alta', removed: 'Baja', changed: 'Cambio' }[kind]} · {String((item as { id?: string }).id ?? '')}</Button></li>
         {/each}
       {/each}
     </ul>
   {/each}
-  {#if offset > 0}<button disabled={busy} onclick={() => compare(Math.max(0, offset - 50))}>Anterior</button>{/if}
-  {#if page.nextOffset >= 0}<button disabled={busy} onclick={() => compare(page!.nextOffset)}>Siguiente</button>{/if}
+  {#if offset > 0}<Button disabled={busy} onclick={() => compare(Math.max(0, offset - 50))}>Anterior</Button>{/if}
+  {#if page.nextOffset >= 0}<Button disabled={busy} onclick={() => compare(page!.nextOffset)}>Siguiente</Button>{/if}
   {#if detail}<h3>Detalle del cambio</h3><pre>{JSON.stringify(detail, null, 2)}</pre>{/if}
 {/if}
 <h3>Exportar captura seleccionada</h3>

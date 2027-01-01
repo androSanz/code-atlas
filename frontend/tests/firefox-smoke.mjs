@@ -154,6 +154,9 @@ try {
   };
   const resources = await script('return performance.getEntriesByType("resource").map(e=>e.name)');
   assert.ok(resources.every(name => new URL(name).origin === url.origin), 'External resource');
+  assert.ok(await script('return document.querySelector("a.skip-link")?.getAttribute("href") === "#contenido" && !!document.querySelector("main#contenido")'));
+  assert.ok(await script('return !!document.querySelector("nav[aria-label=Vistas] button[aria-current=page]")'));
+  assert.ok(await script('return !!document.querySelector("[role=status]") && !!document.querySelector("[role=alert]")'));
   await script('Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("Investigación e impacto")).focus(); return true');
   await command('WebDriver:PerformActions', { actions: [{ type: 'key', id: 'keyboard', actions: [
     { type: 'keyDown', value: '\uE007' }, { type: 'keyUp', value: '\uE007' }
