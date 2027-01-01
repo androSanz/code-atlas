@@ -2045,11 +2045,46 @@ status: PARTIAL
 task_branch: task/ca-master-implementation
 base: 6a1d71cd9ea3c78d7d93f7c0c2b36bda86299f76
 commits:
-- 80cedbd feat: add architecture investigation impact and review services
-- faecef6 feat: integrate local Svelte and Cytoscape explorer
-- 1f521bd test: add labeled static analysis acceptance corpus
+- "80cedbd feat: add architecture investigation impact and review services"
+- "faecef6 feat: integrate local Svelte and Cytoscape explorer"
+- "1f521bd test: add labeled static analysis acceptance corpus"
 - 'docs: record master implementation and verification results'
 integration: merge local en stage después de las pruebas
+published: false
+main_modified: false
+~~~
+
+## CODEX_TO_CHATGPT — CA-VERIFICATION-GUIDE-001
+
+~~~yaml
+protocol: CODEATLAS_BRIDGE/1.0
+request_id: CA-VERIFICATION-GUIDE-001
+related_request: CA-MASTER-IMPLEMENTATION-001
+status: PARTIAL
+task_branch: task/ca-guia-verificacion-gpt
+base: e96c416
+deliverables:
+  - docs/guia-verificacion-codeatlas.md
+  - docs/mensaje-para-gpt-verificacion.md
+verified:
+  - go test -count=1 ./... y go vet ./... con GOPROXY=off y GOTOOLCHAIN=local
+  - Pruebas race de arquitectura, investigación, flujos, anotaciones, API y grafo
+  - Prueba JS clásica y frontend check y test sin errores
+  - CLI con fixture sintético y doctor correctos
+  - Firefox local con navegación por teclado, impacto, flujo y revisión correctos
+  - Cuatro combinaciones del prototipo verificadas en Firefox
+  - npm ci offline con caché preparada y reconstrucción idéntica de recursos embebidos
+  - Corpus sintético con precisión 6/6, recall 6/6 y cuatro llamadas sin resolver
+pending:
+  - Builds nativos Windows y macOS
+  - Aislamiento completo de red y evaluación con usuarios y corpus real autorizado
+  - Resolución dinámica y límite de impacto por grupo
+  - Decisión del propietario sobre licencia del producto
+decisions:
+  - La guía incluye comandos reproducibles y criterios S-01 a S-05
+  - Se documentó el flujo de trabajo exclusivo en ramas de tarea en AGENTS.md
+  - Los merges locales a stage se realizan después de verificar la rama de tarea
+recommendation: Revisar el mensaje para GPT y priorizar los criterios pendientes con evidencia.
 published: false
 main_modified: false
 ~~~
