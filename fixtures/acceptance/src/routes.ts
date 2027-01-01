@@ -1,4 +1,3 @@
-import express from "express";
 import { load, save } from "./service";
 export function handle(flag: boolean) {
   if (flag) { load(); } else { save(); }
