@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodeAtlas symbol exploration v1",
+  "type": "object",
+  "required": ["schemaVersion", "focus", "nodes", "edges", "truncated"],
+  "properties": {
+    "schemaVersion": { "const": "exploration-v1" },
+    "focus": { "type": "string" },
+    "nodes": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": ["node", "depth", "side"],
+        "properties": {
+          "node": { "$ref": "graph-v1.schema.json#/$defs/node" },
+          "depth": { "type": "integer", "minimum": 0, "maximum": 8 },
+          "side": { "enum": ["focus", "incoming", "outgoing"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": { "$ref": "graph-v1.schema.json#/$defs/edge" }
+    },
+    "truncated": { "type": "boolean" }
+  },
+  "additionalProperties": false
+}

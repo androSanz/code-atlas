@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodeAtlas snapshot v1",
+  "type": "object",
+  "required": ["schemaVersion", "id", "createdAt", "rootId", "rootPath", "analyzerVersion", "grammarVersions", "options", "configHash", "inventoryHash", "files", "graph"],
+  "properties": {
+    "schemaVersion": { "const": "snapshot-v1" },
+    "id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "rootId": { "type": "string", "pattern": "^Root:[0-9a-f]{64}$" },
+    "rootPath": { "type": "string", "minLength": 1 },
+    "analyzerVersion": { "type": "string", "minLength": 1 },
+    "grammarVersions": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
+    "options": { "$ref": "config-v1.schema.json" },
+    "configHash": { "$ref": "#/$defs/hash" },
+    "inventoryHash": { "$ref": "#/$defs/hash" },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "kind", "size", "sha256"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["typescript", "tsx", "javascript", "jsx", "tsconfig", "package"] },
+          "size": { "type": "integer", "minimum": 0 },
+          "sha256": { "$ref": "#/$defs/hash" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "graph": { "$ref": "graph-v1.schema.json" }
+  },
+  "additionalProperties": false,
+  "$defs": { "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" } }
+}

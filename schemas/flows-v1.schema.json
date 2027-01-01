@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "flows-v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "flows-v1"
+    },
+    "kind": {
+      "const": "STATIC_FLOW_CANDIDATE"
+    },
+    "entry": {
+      "type": "string"
+    },
+    "entryReason": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "warning": {
+      "type": "string"
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "edgeId",
+          "kind",
+          "reason"
+        ],
+        "properties": {
+          "edgeId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "context",
+          "edgeIds"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object",
+            "required": [
+              "kind",
+              "range"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "range": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          },
+          "edgeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "entry",
+    "entryReason",
+    "nodes",
+    "edges",
+    "unresolved",
+    "truncated",
+    "warning"
+  ],
+  "additionalProperties": false
+}

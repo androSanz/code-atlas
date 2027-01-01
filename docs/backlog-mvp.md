@@ -1,6 +1,8 @@
 # CodeAtlas · Backlog del MVP
 
-Alcance aprobado con C# excluido. CA-01 está iniciada. Las demás tareas están pendientes de ejecución. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
+Consulta el [índice por etapas](README.md) para acceder a las guías de implementación y uso.
+
+Alcance aprobado con C# excluido. CA-01 y CA-02 tienen implementación y pruebas locales. La matriz nativa de CA-01 sigue pendiente de validación. CA-03 está implementada y verificada localmente. CA-04 está implementada y verificada localmente. CA-05 está implementada y verificada localmente. CA-06 está implementada y verificada localmente. CA-07 está pendiente. La propuesta de arquitectura está en [propuesta-arquitectura-mvp.md](propuesta-arquitectura-mvp.md).
 
 | ID | Tarea | Depende de |
 | --- | --- | --- |
@@ -25,11 +27,15 @@ Estado: base y pruebas locales implementadas. Pendiente validar la matriz nativa
 
 ## CA-02 · Descubrimiento y lectura segura
 
+Estado: implementada y verificada localmente.
+
 - Implementar CLI mínima, inventario TS/JS, lectura declarativa de tsconfig y package.json, exclusiones y hashes.
 - Validar límites, rutas, enlaces y almacenamiento fuera de la raíz. Emitir diagnósticos de omisiones.
 - Cierre: inventarios deterministas y pruebas demuestran que el árbol inspeccionado no cambia.
 
 ## CA-03 · Análisis y resolución TypeScript/JavaScript
+
+Estado: implementada y verificada localmente. Consulta [análisis TS/JS](02-analisis/analisis-tsjs.md).
 
 - Extraer módulos, declaraciones, imports, exports, referencias y llamadas resolubles con Tree-sitter.
 - Resolver rutas relativas, index y subconjunto documentado de baseUrl/paths. Identificar dependencias externas.
@@ -38,17 +44,23 @@ Estado: base y pruebas locales implementadas. Pendiente validar la matriz nativa
 
 ## CA-04 · Grafo, consultas y snapshots
 
+Estado: implementada y verificada localmente. Consulta [grafo y snapshots](03-grafo/grafo-y-snapshots.md).
+
 - Construir grafo validado, índices, ciclos y consultas de impacto entrante con límites.
 - Persistir snapshots JSON/GZIP inmutables fuera del proyecto, con escritura atómica e índice recuperable.
 - Cierre: invariantes, trazabilidad, recorridos e interrupciones de escritura cubiertos por pruebas.
 
 ## CA-05 · API local y explorador web
 
+Estado: implementada y verificada localmente. Consulta [API](05-interfaz/api.md) y [frontend](05-interfaz/frontend.md).
+
 - Servir recursos embebidos en loopback con validación de host, origen y token de sesión.
 - Implementar progreso y cancelación, búsqueda, filtros, expansión, inspector de evidencias y navegación de ciclos e impacto.
 - Cierre: flujo de análisis y exploración operativo sin red, con pruebas de seguridad HTTP.
 
 ## CA-06 · Comparación y exportaciones
+
+Estado: implementada y verificada localmente. Consulta [comparación y exportación](06-intercambio/comparacion-y-exportacion.md).
 
 - Comparar snapshots compatibles por identidad estable y mostrar cambios de nodos, relaciones y evidencias.
 - Exportar JSON, GraphML, DOT y Mermaid con escape y representación de referencias no resueltas.

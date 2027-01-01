@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodeAtlas scan options v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "excludeDirs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?!\\.{1,2}$)[^/\\\\]+$"
+      }
+    },
+    "maxFiles": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000,
+      "description": "Zero selects the default of 100000."
+    },
+    "maxFileBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 67108864,
+      "description": "Zero selects the default of 8388608 bytes."
+    }
+  }
+}

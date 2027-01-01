@@ -9,3 +9,12 @@
 - Justificar y documentar nuevas dependencias antes de incorporarlas.
 - Actualizar pruebas, esquemas y documentación cuando cambie el modelo.
 - Ejecutar go test ./... y las comprobaciones pertinentes antes de cerrar una tarea.
+
+## Flujo Git
+
+- Antes de iniciar cada tarea, crear una rama propia desde `stage`, con un nombre como `task/ca-02-discovery`.
+- Trabajar y registrar los cambios en la rama de la tarea. Nunca editar ni crear commits de trabajo directamente en `stage`.
+- Al terminar, ejecutar `go test ./...` y las verificaciones pertinentes. Corregir los fallos antes de integrar.
+- Crear un commit con los cambios de la tarea. Si las pruebas pasan, integrar la rama en `stage` mediante merge local.
+- Si las pruebas o el merge fallan, resolver el problema y volver a verificar antes de dar la tarea por cerrada.
+- No publicar ramas ni modificar `main` sin autorización explícita.

@@ -2,9 +2,11 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 
 	"codeatlas/internal/syntax"
 )
@@ -12,9 +14,41 @@ import (
 var version = "dev"
 
 func run(args []string, stdout, stderr io.Writer) int {
+	return runContext(context.Background(), args, stdout, stderr)
+}
+
+func runContext(ctx context.Context, args []string, stdout, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "annotations" {
+		return runAnnotations(ctx, args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "flow" {
+		return runFlow(ctx, args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "investigate" {
+		return runInvestigate(ctx, args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "architecture" {
+		return runArchitecture(ctx, args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && (args[0] == "diff" || args[0] == "export") {
+		return runExchange(args[0], args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "serve" {
+		return runServe(ctx, args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "snapshot" {
+		return runSnapshot(ctx, args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && (args[0] == "query" || args[0] == "cycles" || args[0] == "search" || args[0] == "inspect") {
+		return runGraphCommand(args[0], args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && (args[0] == "scan" || args[0] == "analyze") {
+		return runScan(ctx, args[0], args[1:], stdout, stderr)
+	}
 	if len(args) == 0 || (len(args) == 1 && (args[0] == "help" || args[0] == "--help" || args[0] == "-h")) {
 		fmt.Fprintln(stdout, "CodeAtlas — analizador local de dependencias")
-		fmt.Fprintln(stdout, "Uso: codeatlas [help | version | doctor]")
+		fmt.Fprintln(stdout, "Uso: codeatlas [help | version | doctor | scan | analyze | snapshot | query | cycles | search | inspect | serve | diff | export | architecture | investigate | flow | annotations]")
+		fmt.Fprintln(stdout, "Análisis: codeatlas analyze [opciones] <directorio>")
 		return 0
 	}
 	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
@@ -46,5 +80,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 }
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	code := runContext(ctx, os.Args[1:], os.Stdout, os.Stderr)
+	stop()
+	os.Exit(code)
 }

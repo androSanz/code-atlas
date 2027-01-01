@@ -1,0 +1,7 @@
+{
+  // CodeAtlas reads this as data.
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@/*": ["src/*"] }
+  }
+}

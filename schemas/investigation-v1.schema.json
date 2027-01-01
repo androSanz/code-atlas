@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "investigation-v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "investigation-v1"
+    },
+    "query": {
+      "type": "object"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "warning": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "query",
+    "results",
+    "unresolved",
+    "truncated",
+    "complete",
+    "warning"
+  ],
+  "additionalProperties": false
+}
