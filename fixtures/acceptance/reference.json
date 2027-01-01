@@ -1,0 +1,11 @@
+{
+  "scope": ["src/service.ts::load", "src/routes.ts::handle", "src/routes.ts::register", "src/routes.ts::dynamic", "src/async.js::asyncWork", "src/async.js::promise"],
+  "calls": [
+    ["src/service.ts::load", "src/service.ts::save"],
+    ["src/routes.ts::handle", "src/service.ts::load"],
+    ["src/routes.ts::handle", "src/service.ts::save"],
+    ["src/routes.ts::register", "src/service.ts::save"],
+    ["src/async.js::asyncWork", "src/service.ts::load"],
+    ["src/async.js::promise", "src/service.ts::save"]
+  ]
+}
