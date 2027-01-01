@@ -32,6 +32,7 @@ func (p *Projection) OverviewLevels(parent string, levels int) (View, error) {
 	if levels < 1 || levels > 8 {
 		return View{}, fmt.Errorf("levels must be 1..8")
 	}
+	explicitParent := parent != ""
 	if parent == "" {
 		parent = p.Root
 	}
@@ -64,7 +65,7 @@ func (p *Projection) OverviewLevels(parent string, levels int) (View, error) {
 		frontier = next
 	}
 	for _, g := range p.Groups {
-		if included[g.ID] && (g.ID != parent || g.DirectMembers > 0) {
+		if included[g.ID] && (g.ID != parent || explicitParent || g.DirectMembers > 0) {
 			v.Groups = append(v.Groups, g)
 		}
 	}

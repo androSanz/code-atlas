@@ -36,3 +36,7 @@ Los estilos globales de `frontend/src/style.css` definen colores, espaciado, foc
 - Conservar evidencia, certeza y advertencias de truncamiento. Ofrecer una alternativa textual a la interacción gráfica.
 - Incluir feedback para operaciones asíncronas y comprobar el flujo completo con teclado.
 - Reconstruir con `npm run build` y ejecutar las verificaciones de [pruebas](../08-verificacion/pruebas.md).
+
+## Explorador visual
+
+SymbolExplorer mantiene el foco, la profundidad y el historial local. SymbolCard presenta tipo y ubicación observados. EvidenceView muestra la procedencia de cada relación. Fold carga el contenido al abrir el apartado y agrupa las dependencias. El límite de exploración protege la vista ante grafos grandes. Las descripciones de tarjetas proceden del tipo de nodo y no atribuyen responsabilidades de negocio.

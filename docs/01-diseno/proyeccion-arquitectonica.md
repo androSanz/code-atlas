@@ -23,7 +23,7 @@ Todas las rutas conservan las protecciones del servidor local.
 - GET /api/v1/snapshots/{id}/architecture?depth=2 devuelve la vista raíz.
 - parent selecciona el grupo desde el que se consulta.
 - depth limita la profundidad estructural de la proyección. levels indica cuántos niveles de descendientes mostrar desde parent, de 1 a 8. Su valor predeterminado es 1.
-- La interfaz solicita los niveles seleccionados y representa la jerarquía con líneas discontinuas. Las flechas continuas corresponden a dependencias con evidencia.
+- La interfaz calcula la proyección estructural hasta profundidad 8 y solicita los niveles seleccionados desde el grupo centrado. La interfaz solicita los niveles seleccionados y representa la jerarquía con líneas discontinuas. Las flechas continuas corresponden a dependencias con evidencia.
 - group devuelve pertenencias directas de un grupo.
 - dependency identifica una relación agregada de la vista parent y devuelve sus edgeIds.
 - offset y limit paginan grupos o detalles. dependencyOffset pagina relaciones. limit admite 1 a 500.
